@@ -117,7 +117,7 @@ class EventDetailPage extends StatelessWidget {
                         // --- LISTA ATTIVE ---
                         const Text('Lista Prenotazioni Attive', style: TextStyle(fontWeight: FontWeight.bold)),
                         const SizedBox(height: 8),
-                        _buildPrenotazioniCards(attive, action: (String isArchived) {
+                        _buildPrenotazioniCards(attive, context, action: (String isArchived) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(content: Text(isArchived)),
                           );
@@ -126,7 +126,7 @@ class EventDetailPage extends StatelessWidget {
                         // --- LISTA ARCHIVIATE ---
                         const Text('Prenotazioni Archiviate', style: TextStyle(fontWeight: FontWeight.bold)),
                         const SizedBox(height: 8),
-                        _buildPrenotazioniCards(archiviate, action: (String isArchived) {
+                        _buildPrenotazioniCards(archiviate, context, action: (String isArchived) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(content: Text(isArchived)),
                           );
@@ -209,7 +209,7 @@ class EventDetailPage extends StatelessWidget {
     );
   }
 
-  Widget _buildPrenotazioniCards(List<QueryDocumentSnapshot> docs, {required Function(String) action}) {
+  Widget _buildPrenotazioniCards(List<QueryDocumentSnapshot> docs,  BuildContext context, {required Function(String) action}) {
     if (docs.isEmpty) {
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: 8),
@@ -293,13 +293,60 @@ class EventDetailPage extends StatelessWidget {
                   ),
               ],
             ),
-            trailing: IconButton(
-              icon: Icon(isArchived ? Icons.unarchive : Icons.archive_outlined),
-              tooltip: isArchived ? 'Ripristina prenotazione' : 'Archivia prenotazione',
-              onPressed: () async {
-                await d.reference.update({'archiviata': !isArchived});
-                action(isArchived ? 'ripristinata' : 'archiviata');
-              },
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  icon: Icon(isArchived ? Icons.unarchive : Icons.archive_outlined),
+                  tooltip: isArchived ? 'Ripristina prenotazione' : 'Archivia prenotazione',
+                  onPressed: () async {
+                    await d.reference.update({'archiviata': !isArchived});
+                    action(isArchived ? 'ripristinata' : 'archiviata');
+                  },
+                ),
+                IconButton(
+                  icon: const Icon(Icons.delete_outline),
+                  tooltip: isArchived ? 'Elimina prenotazione' : 'Solo prenotazioni archiviate possono essere eliminate',
+                  onPressed: isArchived
+                      ? () async {
+                          final confirmed = await showDialog<bool>(
+                            context: context,
+                            builder: (ctx) => AlertDialog(
+                              title: const Text('Conferma eliminazione'),
+                              content: const Text('Vuoi davvero eliminare questa prenotazione?'),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Navigator.of(ctx).pop(false),
+                                  child: const Text('Annulla'),
+                                ),
+                                TextButton(
+                                  onPressed: () => Navigator.of(ctx).pop(true),
+                                  child: const Text('Elimina'),
+                                ),
+                              ],
+                            ),
+                          );
+                          if (confirmed == true) {
+                            try {
+                              await d.reference.delete();
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(content: Text('Prenotazione eliminata')),
+                                );
+                              }
+                            } catch (e) {
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(content: Text('Errore eliminazione: $e')),
+                                );
+                              }
+                            }
+                          }
+                        }
+                      : null,
+                  color: isArchived ? null : Colors.grey,
+                ),
+              ],
             ),
           ),
         );

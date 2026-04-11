@@ -7,12 +7,53 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'event_detail_page.dart';
 import 'user_app_bar.dart';
+import 'src/admin_bottom_bar.dart';
+import 'src/admin_users_list_page.dart';
+import 'src/admin_user_activity_page.dart';
+import 'src/admin_state.dart';
 
-class EventsListPage extends StatelessWidget {
+class EventsListPage extends StatefulWidget {
   const EventsListPage({super.key});
 
   @override
+  State<EventsListPage> createState() => _EventsListPageState();
+}
+
+class _EventsListPageState extends State<EventsListPage> {
+  int _adminTabIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    adminState.addListener(_onAdminChanged);
+  }
+
+  @override
+  void dispose() {
+    adminState.removeListener(_onAdminChanged);
+    super.dispose();
+  }
+
+  void _onAdminChanged() {
+    setState(() {});
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final isAdmin = adminState.value;
+    if (isAdmin == true) {
+      return Scaffold(
+        appBar: const UserAppBar(title: 'Lista Eventi'),
+        body: _adminTabIndex == 0
+            ? const AdminUsersListPage()
+            : const AdminUserActivityPage(userName: 'Mario Rossi'), // Mock user
+        bottomNavigationBar: AdminBottomBar(
+          currentIndex: _adminTabIndex,
+          onTap: (i) => setState(() => _adminTabIndex = i),
+        ),
+      );
+    }
+
     return Scaffold(
       appBar: const UserAppBar(title: 'Lista Eventi'),
       body: StreamBuilder<QuerySnapshot>(
@@ -153,7 +194,11 @@ class EventsListPage extends StatelessWidget {
             ),
             IconButton(
               icon: const Icon(Icons.delete_outline),
-              onPressed: () => _confirmDelete(context, doc.id),
+              tooltip: archived ? 'Elimina evento' : 'Solo eventi archiviati possono essere eliminati',
+              onPressed: archived
+                  ? () => _confirmDelete(context, doc.id)
+                  : null,
+              color: archived ? null : Colors.grey,
             ),
           ],
         ),
