@@ -5,11 +5,10 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import 'admin_pages/admin_scaffold.dart';
+import 'admin_pages/admin_state.dart';
 import 'create_event_page.dart';
 import 'events_list_page.dart';
-import 'src/admin_root.dart';
-import 'src/admin_scaffold.dart';
-import 'src/admin_state.dart';
 import 'user_app_bar.dart';
 
 class HomePage extends StatefulWidget {

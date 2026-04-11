@@ -3,7 +3,9 @@
 // found in the LICENSE file.
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'FirebaseTracking/firebase_event_tracker.dart';
 import 'user_app_bar.dart';
 
 class CreateEventPage extends StatefulWidget {
@@ -21,6 +23,8 @@ class _CreateEventPageState extends State<CreateEventPage> {
 
   DateTime? _selectedDate;
   bool _isSaving = false;
+
+  final tracker = FirebaseEventTracker();
 
   @override
   void dispose() {
@@ -64,6 +68,17 @@ class _CreateEventPageState extends State<CreateEventPage> {
         'eventDate': Timestamp.fromDate(_selectedDate!),
         'createdAt': FieldValue.serverTimestamp(),
         'archived': false, // nuovo campo per distinguere eventi attivi/archiviati
+      }).then((docRef) {
+        tracker.trackCreateEvent(
+          docRef.id,
+          extraData: {
+            'title': _titleController.text.trim(),
+            'description': _descriptionController.text.trim(),
+            'eventDate': _selectedDate?.toIso8601String() ?? '',
+            'userName': FirebaseAuth.instance.currentUser?.displayName ?? FirebaseAuth.instance.currentUser?.email ?? 'Unknown',
+          },
+        );
+        print('Evento creato con ID: \\${docRef.id}');
       });
 
       if (!mounted) return;

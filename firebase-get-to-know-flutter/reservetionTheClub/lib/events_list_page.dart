@@ -5,13 +5,12 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'admin_pages/admin_bottom_bar.dart';
+import 'admin_pages/admin_state.dart';
+import 'admin_pages/admin_user_activity_page.dart';
+import 'admin_pages/admin_users_list_page.dart';
 import 'event_detail_page.dart';
 import 'user_app_bar.dart';
-import 'src/admin_bottom_bar.dart';
-import 'src/admin_users_list_page.dart';
-import 'src/admin_user_activity_page.dart';
-import 'src/admin_state.dart';
-
 class EventsListPage extends StatefulWidget {
   const EventsListPage({super.key});
 

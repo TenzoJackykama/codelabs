@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
+import 'admin_pages/event_pdf_generator.dart';
 import 'prenotazione_form_sheet.dart';
 import 'user_app_bar.dart';
-import 'src/event_pdf_generator.dart';
 
 class EventDetailPage extends StatelessWidget {
   final DocumentSnapshot eventDoc;
