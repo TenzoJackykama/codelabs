@@ -44,8 +44,10 @@ class _EventsListPageState extends State<EventsListPage> {
       return Scaffold(
         appBar: const UserAppBar(title: 'Lista Eventi'),
         body: _adminTabIndex == 0
-            ? const AdminUsersListPage()
-            : const AdminUserActivityPage(userName: 'Mario Rossi'), // Mock user
+            ? _buildEventsListBody(context)
+            : _adminTabIndex == 1
+                ? const AdminUsersListPage()
+                : const AdminUserActivityPage(userName: 'Mario Rossi'),
         bottomNavigationBar: AdminBottomBar(
           currentIndex: _adminTabIndex,
           onTap: (i) => setState(() => _adminTabIndex = i),
@@ -55,78 +57,82 @@ class _EventsListPageState extends State<EventsListPage> {
 
     return Scaffold(
       appBar: const UserAppBar(title: 'Lista Eventi'),
-      body: StreamBuilder<QuerySnapshot>(
-        stream: FirebaseFirestore.instance
-            .collection('events')
-            .orderBy('eventDate', descending: false)
-            .snapshots(),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
+      body: _buildEventsListBody(context),
+    );
+  }
 
-          if (snapshot.hasError) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.error_outline, size: 48, color: Colors.red),
-                  const SizedBox(height: 16),
-                  Text('Errore: ${snapshot.error}'),
-                ],
-              ),
-            );
-          }
+  Widget _buildEventsListBody(BuildContext context) {
+    return StreamBuilder<QuerySnapshot>(
+      stream: FirebaseFirestore.instance
+          .collection('events')
+          .orderBy('eventDate', descending: false)
+          .snapshots(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        }
 
-          if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-            return const Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.event_busy, size: 48, color: Colors.grey),
-                  SizedBox(height: 16),
-                  Text(
-                    'Nessun evento trovato',
-                    style: TextStyle(fontSize: 18, color: Colors.grey),
-                  ),
-                  SizedBox(height: 8),
-                  Text(
-                    'Crea il primo evento!',
-                    style: TextStyle(color: Colors.grey),
-                  ),
-                ],
-              ),
-            );
-          }
-
-          final docs = snapshot.data!.docs;
-          final activeEvents = docs.where((doc) {
-            final data = doc.data() as Map<String, dynamic>;
-            return data['archived'] != true;
-          }).toList();
-          final archivedEvents = docs.where((doc) {
-            final data = doc.data() as Map<String, dynamic>;
-            return data['archived'] == true;
-          }).toList();
-
-          return ListView(
-            padding: const EdgeInsets.all(8),
-            children: [
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 8),
-                child: Text('Eventi Attivi', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-              ),
-              ...activeEvents.map((doc) => _buildEventTile(context, doc, archived: false)),
-              const Divider(height: 32, thickness: 2),
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 8),
-                child: Text('Eventi Archiviati', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-              ),
-              ...archivedEvents.map((doc) => _buildEventTile(context, doc, archived: true)),
-            ],
+        if (snapshot.hasError) {
+          return Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.error_outline, size: 48, color: Colors.red),
+                const SizedBox(height: 16),
+                Text('Errore: ${snapshot.error}'),
+              ],
+            ),
           );
-        },
-      ),
+        }
+
+        if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+          return const Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.event_busy, size: 48, color: Colors.grey),
+                SizedBox(height: 16),
+                Text(
+                  'Nessun evento trovato',
+                  style: TextStyle(fontSize: 18, color: Colors.grey),
+                ),
+                SizedBox(height: 8),
+                Text(
+                  'Crea il primo evento!',
+                  style: TextStyle(color: Colors.grey),
+                ),
+              ],
+            ),
+          );
+        }
+
+        final docs = snapshot.data!.docs;
+        final activeEvents = docs.where((doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          return data['archived'] != true;
+        }).toList();
+        final archivedEvents = docs.where((doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          return data['archived'] == true;
+        }).toList();
+
+        return ListView(
+          padding: const EdgeInsets.all(8),
+          children: [
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 8),
+              child: Text('Eventi Attivi', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            ),
+            ...activeEvents.map((doc) => _buildEventTile(context, doc, archived: false)),
+            const Divider(height: 32, thickness: 2),
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 8),
+              child: Text('Eventi Archiviati', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            ),
+            ...archivedEvents.map((doc) => _buildEventTile(context, doc, archived: true)),
+          ],
+        );
+      },
     );
   }
 
