@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
 class LoginPage extends StatefulWidget {
@@ -13,6 +14,7 @@ class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _nameController = TextEditingController();
   bool _isLogin = true;
   bool _isLoading = false;
   String? _error;
@@ -21,6 +23,7 @@ class _LoginPageState extends State<LoginPage> {
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
+    _nameController.dispose();
     super.dispose();
   }
 
@@ -31,16 +34,33 @@ class _LoginPageState extends State<LoginPage> {
       _error = null;
     });
     try {
+      UserCredential userCredential;
       if (_isLogin) {
-        await FirebaseAuth.instance.signInWithEmailAndPassword(
+        userCredential = await FirebaseAuth.instance.signInWithEmailAndPassword(
           email: _emailController.text.trim(),
           password: _passwordController.text.trim(),
         );
       } else {
-        await FirebaseAuth.instance.createUserWithEmailAndPassword(
+        userCredential = await FirebaseAuth.instance.createUserWithEmailAndPassword(
           email: _emailController.text.trim(),
           password: _passwordController.text.trim(),
         );
+        // Aggiorna displayName solo in registrazione
+        final user = userCredential.user;
+        if (user != null && _nameController.text.trim().isNotEmpty) {
+          await user.updateDisplayName(_nameController.text.trim());
+          await user.reload();
+        }
+      }
+      // Salva/aggiorna i dati utente in Firestore solo in registrazione
+      final user = userCredential.user;
+      if (user != null && !_isLogin) {
+        await FirebaseFirestore.instance.collection('users').doc(user.uid).set({
+          'uid': user.uid,
+          'email': user.email ?? '',
+          'displayName': _nameController.text.trim(),
+          'createdAt': DateTime.now(),
+        }, SetOptions(merge: true));
       }
       widget.onSignedIn();
     } on FirebaseAuthException catch (e) {
@@ -78,6 +98,13 @@ class _LoginPageState extends State<LoginPage> {
                 validator: (value) => value != null && value.length >= 6 ? null : 'Minimo 6 caratteri',
               ),
               const SizedBox(height: 16),
+              if (!_isLogin)
+                TextFormField(
+                  controller: _nameController,
+                  decoration: const InputDecoration(labelText: 'Nome'),
+                  validator: (value) => _isLogin || (value != null && value.trim().isNotEmpty) ? null : 'Inserisci il nome',
+                ),
+              const SizedBox(height: 16),
               if (_error != null)
                 Text(_error!, style: const TextStyle(color: Colors.red)),
               const SizedBox(height: 16),
@@ -100,4 +127,3 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 }
-
