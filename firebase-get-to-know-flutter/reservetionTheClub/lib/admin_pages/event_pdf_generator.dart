@@ -3,11 +3,11 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:pdf/pdf.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
+
 
 class EventPdfGenerator {
-  /// Genera il PDF, lo salva internamente e lo condivide tramite share_plus.
-  static Future<void> generateAndShare({
+  /// Genera il PDF e lo salva internamente, mostrando il path in console.
+  static Future<void> generateAndSave({
     required String title,
     required String description,
     required String location,
@@ -29,7 +29,7 @@ class EventPdfGenerator {
     final path = '${dir.path}/evento_${DateTime.now().millisecondsSinceEpoch}.pdf';
     final file = File(path);
     await file.writeAsBytes(await pdf.save(), flush: true);
-    await Share.shareXFiles([XFile(path)], text: 'Dettagli evento: $title');
+    print('PDF salvato in: $path');
   }
 
   static pw.Document _buildPdf({

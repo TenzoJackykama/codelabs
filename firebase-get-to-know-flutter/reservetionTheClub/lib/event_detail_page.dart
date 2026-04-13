@@ -157,7 +157,7 @@ class EventDetailPage extends StatelessWidget {
                     totale += n;
                   }
                   try {
-                    await EventPdfGenerator.generateAndShare(
+                     await EventPdfGenerator.generateAndSave(
                       title: title,
                       description: description,
                       location: location,

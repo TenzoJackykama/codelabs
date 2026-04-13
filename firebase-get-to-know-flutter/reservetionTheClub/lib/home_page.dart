@@ -60,7 +60,7 @@ class _HomePageState extends State<HomePage> {
     return AdminScaffold(
       isAdmin: isAdmin,
       child: Scaffold(
-        appBar: const UserAppBar(title: 'Firebase Meetup'),
+        appBar: const UserAppBar(title: 'The Club'),
         body: ListView(
           children: <Widget>[
             Padding(

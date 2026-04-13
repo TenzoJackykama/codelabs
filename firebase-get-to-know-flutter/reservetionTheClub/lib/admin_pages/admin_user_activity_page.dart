@@ -58,7 +58,7 @@ class _AdminUserActivityPageState extends State<AdminUserActivityPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Attività di ${widget.userName}'),
+        title: Text('Attività Utenti'),
         leading: widget.onClose != null
             ? IconButton(icon: const Icon(Icons.close), onPressed: widget.onClose)
             : null,
