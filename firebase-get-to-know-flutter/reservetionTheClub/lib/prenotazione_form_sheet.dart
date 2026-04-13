@@ -69,107 +69,134 @@ class _PrenotazioneFormSheetState extends State<PrenotazioneFormSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
       appBar: const UserAppBar(title: 'Nuova Prenotazione'),
       body: Padding(
         padding: MediaQuery.of(context).viewInsets,
         child: SingleChildScrollView(
           child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: _nominativoController,
-                    decoration: const InputDecoration(
-                      labelText: 'Nominativo',
-                      prefixIcon: Icon(Icons.person_outline),
-                    ),
-                    validator: (v) => v == null || v.trim().isEmpty ? 'Inserisci il nominativo' : null,
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
+            padding: const EdgeInsets.all(24),
+            child: Card(
+              elevation: 3,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
-                        child: TextFormField(
-                          controller: _partecipantiController,
-                          keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(
-                            labelText: 'N. Partecipanti',
-                            prefixIcon: Icon(Icons.people_outline),
-                          ),
-                          validator: (v) => (v == null || int.tryParse(v) == null || int.parse(v) < 1)
-                              ? 'Numero valido'
-                              : null,
-                        ),
+                      Row(
+                        children: [
+                          Icon(Icons.assignment_ind_outlined, color: theme.colorScheme.primary, size: 32),
+                          const SizedBox(width: 12),
+                          Text('Dati Prenotazione', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
+                        ],
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: InkWell(
-                          onTap: _pickTime,
-                          child: InputDecorator(
-                            decoration: const InputDecoration(
-                              labelText: 'Orario',
-                              prefixIcon: Icon(Icons.access_time),
+                      const SizedBox(height: 24),
+                      TextFormField(
+                        controller: _nominativoController,
+                        decoration: InputDecoration(
+                          labelText: 'Nominativo',
+                          prefixIcon: const Icon(Icons.person_outline),
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+                        ),
+                        validator: (v) => v == null || v.trim().isEmpty ? 'Inserisci il nominativo' : null,
+                      ),
+                      const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TextFormField(
+                              controller: _partecipantiController,
+                              keyboardType: TextInputType.number,
+                              decoration: InputDecoration(
+                                labelText: 'N. Partecipanti',
+                                prefixIcon: const Icon(Icons.people_outline),
+                                border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+                              ),
+                              validator: (v) => (v == null || int.tryParse(v) == null || int.parse(v) < 1)
+                                  ? 'Numero valido'
+                                  : null,
                             ),
-                            child: Text(_selectedTime?.format(context) ?? '--:--'),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: InkWell(
+                              onTap: _pickTime,
+                              borderRadius: BorderRadius.circular(16),
+                              child: InputDecorator(
+                                decoration: InputDecoration(
+                                  labelText: 'Orario',
+                                  prefixIcon: const Icon(Icons.access_time),
+                                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+                                ),
+                                child: Text(_selectedTime?.format(context) ?? '--:--'),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      DropdownButtonFormField<String>(
+                        value: _tipoPartecipazione,
+                        decoration: InputDecoration(
+                          labelText: 'Tipo di Partecipazione',
+                          prefixIcon: const Icon(Icons.event_seat_outlined),
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+                        ),
+                        items: [
+                          const DropdownMenuItem<String>(
+                            value: null,
+                            child: Text('Seleziona un tipo'),
+                          ),
+                          ..._tipi.map((tipo) => DropdownMenuItem(
+                                value: tipo,
+                                child: Text(tipo),
+                              )),
+                        ],
+                        onChanged: (v) => setState(() => _tipoPartecipazione = v),
+                        validator: (v) => v == null ? 'Seleziona un tipo' : null,
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: _contattoController,
+                        decoration: InputDecoration(
+                          labelText: 'Contatto (opzionale)',
+                          prefixIcon: const Icon(Icons.contact_phone_outlined),
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: _noteController,
+                        minLines: 2,
+                        maxLines: 4,
+                        decoration: InputDecoration(
+                          labelText: 'Note',
+                          hintText: 'Es: allergie, preferenze posto...',
+                          prefixIcon: const Icon(Icons.note_outlined),
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton.icon(
+                          onPressed: _submit,
+                          icon: const Icon(Icons.check_circle_outline),
+                          label: const Text('Aggiungi', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                          style: ElevatedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 18),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                           ),
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
-                  DropdownButtonFormField<String>(
-                    value: _tipoPartecipazione,
-                    decoration: const InputDecoration(
-                      labelText: 'Tipo di Partecipazione',
-                      prefixIcon: Icon(Icons.event_seat_outlined),
-                    ),
-                    items: [
-                      const DropdownMenuItem<String>(
-                        value: null,
-                        child: Text('Seleziona un tipo'),
-                      ),
-                      ..._tipi.map((tipo) => DropdownMenuItem(
-                            value: tipo,
-                            child: Text(tipo),
-                          )),
-                    ],
-                    onChanged: (v) => setState(() => _tipoPartecipazione = v),
-                    validator: (v) => v == null ? 'Seleziona un tipo' : null,
-                  ),
-                  const SizedBox(height: 12),
-                  TextFormField(
-                    controller: _contattoController,
-                    decoration: const InputDecoration(
-                      labelText: 'Contatto (opzionale)',
-                      prefixIcon: Icon(Icons.contact_phone_outlined),
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  TextFormField(
-                    controller: _noteController,
-                    minLines: 2,
-                    maxLines: 4,
-                    decoration: const InputDecoration(
-                      labelText: 'Note',
-                      hintText: 'Es: allergie, preferenze posto...',
-                      prefixIcon: Icon(Icons.note_outlined),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: _submit,
-                      child: const Text('Aggiungi'),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           ),

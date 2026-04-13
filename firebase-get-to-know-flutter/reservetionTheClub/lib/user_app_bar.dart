@@ -9,23 +9,11 @@ class UserAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     final user = FirebaseAuth.instance.currentUser;
-    final displayName = user?.displayName ?? user?.email ?? 'Utente';
+    final displayName = user?.displayName ?? 'Utente';
     return AppBar(
       title: Text(title),
       actions: [
         ...?actions,
-        IconButton(
-          icon: const Icon(Icons.logout),
-          tooltip: 'Logout',
-          onPressed: () async {
-            await FirebaseAuth.instance.signOut();
-            if (context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Logout effettuato')),
-              );
-            }
-          },
-        ),
         Padding(
           padding: const EdgeInsets.only(right: 16.0),
           child: Tooltip(

@@ -5,7 +5,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'admin_pages/admin_bottom_bar.dart';
 import 'admin_pages/admin_state.dart';
 import 'admin_pages/admin_user_activity_page.dart';
 import 'admin_pages/admin_users_list_page.dart';
@@ -19,8 +18,6 @@ class EventsListPage extends StatefulWidget {
 }
 
 class _EventsListPageState extends State<EventsListPage> {
-  int _adminTabIndex = 0;
-
   @override
   void initState() {
     super.initState();
@@ -39,22 +36,6 @@ class _EventsListPageState extends State<EventsListPage> {
 
   @override
   Widget build(BuildContext context) {
-    final isAdmin = adminState.value;
-    if (isAdmin == true) {
-      return Scaffold(
-        appBar: const UserAppBar(title: 'Lista Eventi'),
-        body: _adminTabIndex == 0
-            ? _buildEventsListBody(context)
-            : _adminTabIndex == 1
-                ? const AdminUsersListPage()
-                : const AdminUserActivityPage(userName: 'Mario Rossi'),
-        bottomNavigationBar: AdminBottomBar(
-          currentIndex: _adminTabIndex,
-          onTap: (i) => setState(() => _adminTabIndex = i),
-        ),
-      );
-    }
-
     return Scaffold(
       appBar: const UserAppBar(title: 'Lista Eventi'),
       body: _buildEventsListBody(context),

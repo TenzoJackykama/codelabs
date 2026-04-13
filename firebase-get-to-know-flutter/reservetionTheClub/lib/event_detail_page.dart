@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
 import 'admin_pages/event_pdf_generator.dart';
@@ -235,31 +234,97 @@ class EventDetailPage extends StatelessWidget {
             border: Border.all(color: Colors.grey.shade400, width: 1.2),
             borderRadius: BorderRadius.circular(12),
             color: Colors.white,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.grey.withOpacity(0.08), // fallback to withOpacity for compatibility
+                blurRadius: 6,
+                offset: const Offset(0, 2),
+              ),
+            ],
           ),
-          child: ListTile(
-            leading: CircleAvatar(
-              child: Text((data['nominativo'] ?? '?').toString().substring(0, 1).toUpperCase()),
-            ),
-            title: Row(
-              children: [
-                Text(data['nominativo'] ?? '', style: const TextStyle(fontWeight: FontWeight.bold)),
-                const SizedBox(width: 8),
-                if (tipo.isNotEmpty)
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: chipColor,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(tipo, style: const TextStyle(fontSize: 12)),
-                  ),
-              ],
-            ),
-            subtitle: Column(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
+                    CircleAvatar(
+                      backgroundColor: chipColor,
+                      child: Text((data['nominativo'] ?? '?').toString().substring(0, 1).toUpperCase()),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        data['nominativo'] ?? '',
+                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    IconButton(
+                      icon: Icon(isArchived ? Icons.unarchive : Icons.archive_outlined),
+                      tooltip: isArchived ? 'Ripristina prenotazione' : 'Archivia prenotazione',
+                      onPressed: () async {
+                        await d.reference.update({'archiviata': !isArchived});
+                        action(isArchived ? 'ripristinata' : 'archiviata');
+                      },
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.delete_outline),
+                      tooltip: isArchived ? 'Elimina prenotazione' : 'Solo prenotazioni archiviate possono essere eliminate',
+                      onPressed: isArchived
+                          ? () async {
+                              final confirmed = await showDialog<bool>(
+                                context: context,
+                                builder: (ctx) => AlertDialog(
+                                  title: const Text('Conferma eliminazione'),
+                                  content: const Text('Vuoi davvero eliminare questa prenotazione?'),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () => Navigator.of(ctx).pop(false),
+                                      child: const Text('Annulla'),
+                                    ),
+                                    TextButton(
+                                      onPressed: () => Navigator.of(ctx).pop(true),
+                                      child: const Text('Elimina'),
+                                    ),
+                                  ],
+                                ),
+                              );
+                              if (confirmed == true) {
+                                try {
+                                  await d.reference.delete();
+                                  if (context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(content: Text('Prenotazione eliminata')),
+                                    );
+                                  }
+                                } catch (e) {
+                                  if (context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(content: Text('Errore eliminazione: $e')),
+                                    );
+                                  }
+                                }
+                              }
+                            }
+                          : null,
+                      color: isArchived ? null : Colors.grey,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: chipColor,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(tipo, style: const TextStyle(fontSize: 14)),
+                    ),
+                    const SizedBox(width: 16),
                     const Icon(Icons.people_outline, size: 16),
                     const SizedBox(width: 4),
                     Text('N. ${data['partecipanti'] ?? ''}'),
@@ -271,7 +336,7 @@ class EventDetailPage extends StatelessWidget {
                 ),
                 if ((data['contatto'] ?? '').toString().isNotEmpty)
                   Padding(
-                    padding: const EdgeInsets.only(top: 4),
+                    padding: const EdgeInsets.only(top: 6),
                     child: Row(
                       children: [
                         const Icon(Icons.contact_phone_outlined, size: 16),
@@ -282,70 +347,16 @@ class EventDetailPage extends StatelessWidget {
                   ),
                 if ((data['note'] ?? '').toString().isNotEmpty)
                   Padding(
-                    padding: const EdgeInsets.only(top: 4),
+                    padding: const EdgeInsets.only(top: 6),
                     child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Icon(Icons.note_outlined, size: 16),
                         const SizedBox(width: 4),
-                        Flexible(child: Text(data['note'] ?? '')),
+                        Flexible(child: Text(data['note'] ?? "", maxLines: 3, overflow: TextOverflow.ellipsis)),
                       ],
                     ),
                   ),
-              ],
-            ),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                IconButton(
-                  icon: Icon(isArchived ? Icons.unarchive : Icons.archive_outlined),
-                  tooltip: isArchived ? 'Ripristina prenotazione' : 'Archivia prenotazione',
-                  onPressed: () async {
-                    await d.reference.update({'archiviata': !isArchived});
-                    action(isArchived ? 'ripristinata' : 'archiviata');
-                  },
-                ),
-                IconButton(
-                  icon: const Icon(Icons.delete_outline),
-                  tooltip: isArchived ? 'Elimina prenotazione' : 'Solo prenotazioni archiviate possono essere eliminate',
-                  onPressed: isArchived
-                      ? () async {
-                          final confirmed = await showDialog<bool>(
-                            context: context,
-                            builder: (ctx) => AlertDialog(
-                              title: const Text('Conferma eliminazione'),
-                              content: const Text('Vuoi davvero eliminare questa prenotazione?'),
-                              actions: [
-                                TextButton(
-                                  onPressed: () => Navigator.of(ctx).pop(false),
-                                  child: const Text('Annulla'),
-                                ),
-                                TextButton(
-                                  onPressed: () => Navigator.of(ctx).pop(true),
-                                  child: const Text('Elimina'),
-                                ),
-                              ],
-                            ),
-                          );
-                          if (confirmed == true) {
-                            try {
-                              await d.reference.delete();
-                              if (context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(content: Text('Prenotazione eliminata')),
-                                );
-                              }
-                            } catch (e) {
-                              if (context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(content: Text('Errore eliminazione: $e')),
-                                );
-                              }
-                            }
-                          }
-                        }
-                      : null,
-                  color: isArchived ? null : Colors.grey,
-                ),
               ],
             ),
           ),
