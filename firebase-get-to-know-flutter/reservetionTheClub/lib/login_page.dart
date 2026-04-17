@@ -76,111 +76,214 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Scaffold(
-      backgroundColor: theme.colorScheme.surface,
+      backgroundColor: const Color(0xFF181818),
       appBar: AppBar(
-        title: Text(_isLogin ? 'Login' : 'Registrati'),
-        centerTitle: true,
+        backgroundColor: Colors.transparent,
         elevation: 0,
-        backgroundColor: theme.colorScheme.surface,
+        leading: _isLogin
+            ? null
+            : IconButton(
+                icon: const Icon(Icons.arrow_back, color: Colors.white54),
+                onPressed: () => setState(() => _isLogin = true),
+              ),
+        title: Text(
+          _isLogin ? 'MEMBER LOGIN' : 'MEMBER REGISTRATION',
+          style: const TextStyle(
+            color: Colors.white54,
+            fontWeight: FontWeight.w700,
+            fontSize: 14,
+            letterSpacing: 2,
+          ),
+        ),
+        centerTitle: true,
       ),
       body: Center(
         child: SingleChildScrollView(
           child: Padding(
             padding: const EdgeInsets.all(24),
-            child: Card(
-              elevation: 2,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.lock_outline,
-                        size: 48,
-                        color: theme.colorScheme.primary,
-                      ),
-                      const SizedBox(height: 24),
-                      TextFormField(
-                        controller: _emailController,
-                        decoration: InputDecoration(
-                          labelText: 'Email',
-                          prefixIcon: const Icon(Icons.email_outlined),
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
-                        ),
-                        validator: (value) => value != null && value.contains('@') ? null : 'Email non valida',
-                        keyboardType: TextInputType.emailAddress,
-                        autofillHints: const [AutofillHints.email],
-                      ),
-                      const SizedBox(height: 16),
-                      TextFormField(
-                        controller: _passwordController,
-                        decoration: InputDecoration(
-                          labelText: 'Password',
-                          prefixIcon: const Icon(Icons.lock_outline),
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
-                        ),
-                        obscureText: true,
-                        validator: (value) => value != null && value.length >= 6 ? null : 'Minimo 6 caratteri',
-                        autofillHints: const [AutofillHints.password],
-                      ),
-                      const SizedBox(height: 16),
-                      if (!_isLogin)
-                        TextFormField(
-                          controller: _nameController,
-                          decoration: InputDecoration(
-                            labelText: 'Nome',
-                            prefixIcon: const Icon(Icons.person_outline),
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
-                          ),
-                          validator: (value) => _isLogin || (value != null && value.trim().isNotEmpty) ? null : 'Inserisci il nome',
-                          autofillHints: const [AutofillHints.name],
-                        ),
-                      if (!_isLogin) const SizedBox(height: 16),
-                      if (_error != null)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
-                          child: Text(_error!, style: const TextStyle(color: Colors.red, fontWeight: FontWeight.w600)),
-                        ),
-                      const SizedBox(height: 8),
-                      SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton.icon(
-                          icon: _isLoading
-                              ? const SizedBox(
-                                  width: 20,
-                                  height: 20,
-                                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                                )
-                              : Icon(_isLogin ? Icons.login : Icons.person_add_alt_1),
-                          label: Text(_isLogin ? 'Login' : 'Registrati'),
-                          style: ElevatedButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(vertical: 16),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                            textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                          ),
-                          onPressed: _isLoading ? null : _submit,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      TextButton(
-                        onPressed: _isLoading ? null : () => setState(() => _isLogin = !_isLogin),
-                        child: Text(
-                          _isLogin ? 'Non hai un account? Registrati' : 'Hai già un account? Login',
-                          style: TextStyle(
-                            color: theme.colorScheme.primary,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ],
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Banner/logo (replace with your new image if needed)
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Image.asset(
+                    'assets/club_icon.png', // Replace with new image if needed
+                    height: 100,
+                    fit: BoxFit.cover,
                   ),
                 ),
-              ),
+                const SizedBox(height: 32),
+                // Title
+                Text(
+                  _isLogin ? 'Welcome Back' : 'Join The Club',
+                  style: const TextStyle(
+                    fontSize: 32,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                    letterSpacing: 0.2,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 8),
+                // Subtitle
+                Text(
+                  _isLogin
+                      ? 'Sign in to access your account.'
+                      : 'Create your account to join the elite clubhouse.',
+                  style: const TextStyle(
+                    fontSize: 16,
+                    color: Colors.white70,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 32),
+                // Form Card
+                Card(
+                  color: const Color(0xFF232323),
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+                    child: Form(
+                      key: _formKey,
+                      child: Column(
+                        children: [
+                          if (!_isLogin)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 16),
+                              child: TextFormField(
+                                controller: _nameController,
+                                style: const TextStyle(color: Colors.white),
+                                decoration: InputDecoration(
+                                  labelText: 'Full Name',
+                                  labelStyle: const TextStyle(color: Colors.white70),
+                                  prefixIcon: const Icon(Icons.person, color: Colors.white54),
+                                  filled: true,
+                                  fillColor: const Color(0xFF181818),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                    borderSide: BorderSide.none,
+                                  ),
+                                ),
+                                validator: (value) => _isLogin || (value != null && value.trim().isNotEmpty) ? null : 'Inserisci il nome',
+                                autofillHints: const [AutofillHints.name],
+                              ),
+                            ),
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 16),
+                            child: TextFormField(
+                              controller: _emailController,
+                              style: const TextStyle(color: Colors.white),
+                              decoration: InputDecoration(
+                                labelText: 'Email Address',
+                                labelStyle: const TextStyle(color: Colors.white70),
+                                prefixIcon: const Icon(Icons.email, color: Colors.white54),
+                                filled: true,
+                                fillColor: const Color(0xFF181818),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                  borderSide: BorderSide.none,
+                                ),
+                              ),
+                              validator: (value) => value != null && value.contains('@') ? null : 'Email non valida',
+                              keyboardType: TextInputType.emailAddress,
+                              autofillHints: const [AutofillHints.email],
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 16),
+                            child: TextFormField(
+                              controller: _passwordController,
+                              style: const TextStyle(color: Colors.white),
+                              decoration: InputDecoration(
+                                labelText: 'Password',
+                                labelStyle: const TextStyle(color: Colors.white70),
+                                prefixIcon: const Icon(Icons.lock, color: Colors.white54),
+                                filled: true,
+                                fillColor: const Color(0xFF181818),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                  borderSide: BorderSide.none,
+                                ),
+                              ),
+                              obscureText: true,
+                              validator: (value) => value != null && value.length >= 6 ? null : 'Minimo 6 caratteri',
+                              autofillHints: const [AutofillHints.password],
+                            ),
+                          ),
+                          if (_error != null)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: Text(_error!, style: const TextStyle(color: Colors.red, fontWeight: FontWeight.w600)),
+                            ),
+                          const SizedBox(height: 8),
+                          SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton.icon(
+                              icon: _isLoading
+                                  ? const SizedBox(
+                                      width: 20,
+                                      height: 20,
+                                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                                    )
+                                  : Icon(_isLogin ? Icons.login : Icons.person_add_alt_1, color: Colors.white),
+                              label: Text(_isLogin ? 'Sign In' : 'Create Account'),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFFFF6A00),
+                                foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(vertical: 18),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                                elevation: 0,
+                              ),
+                              onPressed: _isLoading ? null : _submit,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      _isLogin ? "Don't have an account? " : 'Already have an account? ',
+                      style: const TextStyle(color: Colors.white70),
+                    ),
+                    GestureDetector(
+                      onTap: _isLoading ? null : () => setState(() => _isLogin = !_isLogin),
+                      child: Text(
+                        _isLogin ? 'Create Account' : 'Sign In',
+                        style: const TextStyle(
+                          color: Color(0xFFFF6A00),
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 24),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: const [
+                    Icon(Icons.verified_user, color: Colors.white38, size: 18),
+                    SizedBox(width: 6),
+                    Text(
+                      'VERIFIED BY FIREBASE',
+                      style: TextStyle(
+                        color: Colors.white38,
+                        fontSize: 12,
+                        letterSpacing: 1.2,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
         ),

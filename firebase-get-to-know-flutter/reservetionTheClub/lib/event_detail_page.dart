@@ -3,7 +3,15 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
 import 'admin_pages/event_pdf_generator.dart';
 import 'prenotazione_form_sheet.dart';
-import 'user_app_bar.dart';
+
+// Design colors
+const _bgColor = Color(0xFF121212);
+const _cardColor = Color(0xFF1E1E1E);
+const _surfaceColor = Color(0xFF252525);
+const _accentColor = Color(0xFFEE8C2B);
+const _textPrimary = Colors.white;
+const _textSecondary = Color(0xFF9E9E9E);
+const _dividerColor = Color(0xFF2C2C2C);
 
 class EventDetailPage extends StatelessWidget {
   final DocumentSnapshot eventDoc;
@@ -21,176 +29,248 @@ class EventDetailPage extends StatelessWidget {
         : 'Data non disponibile';
     final createdAt = data['createdAt'] as Timestamp?;
     final formattedCreated = createdAt != null
-        ? DateFormat('dd/MM/yyyy HH:mm').format(createdAt.toDate())
+        ? DateFormat('dd/MM/yyyy').format(createdAt.toDate())
         : '-';
 
     return Scaffold(
-      appBar: UserAppBar(title: title),
-      body: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Luogo: $location', style: const TextStyle(fontSize: 18)),
-            const SizedBox(height: 12),
-            Text('Data evento: $formattedDate', style: const TextStyle(fontSize: 18)),
-            const SizedBox(height: 12),
-            Text('Creato il: $formattedCreated', style: const TextStyle(fontSize: 14, color: Colors.grey)),
-            const Divider(height: 32),
-            Text('Descrizione:', style: const TextStyle(fontWeight: FontWeight.bold)),
-            const SizedBox(height: 8),
-            Text(description, style: const TextStyle(fontSize: 16)),
-            const SizedBox(height: 24),
-            // --- RIEPILOGO PARTECIPANTI E TABELLE ---
-            Expanded(
-              child: StreamBuilder<QuerySnapshot>(
-                stream: eventDoc.reference.collection('prenotazioni').snapshots(),
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-                  if (snapshot.hasError) {
-                    return Center(child: Text('Errore: ${snapshot.error}'));
-                  }
-                  final docs = snapshot.data?.docs ?? [];
-                  // Divisione attive/archiviate
-                  final attive = docs.where((d) => (d['archiviata'] != true)).toList();
-                  final archiviate = docs.where((d) => (d['archiviata'] == true)).toList();
-                  // Riepilogo per tipo
-                  final tipi = ['Apericena', 'Cena', 'Dopocena', 'Altro'];
-                  final Map<String, int> riepilogo = {for (var t in tipi) t: 0};
-                  int totale = 0;
-                  for (final d in attive) {
-                    final tipo = d['tipo'] ?? 'Altro';
-                    int n = d['partecipanti'] is int ? d['partecipanti'] : int.tryParse('${d['partecipanti']}') ?? 1;
-                    riepilogo[tipo] = (riepilogo[tipo] ?? 0) + n;
-                    totale += n;
-                  }
-                  return SingleChildScrollView(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // --- RIEPILOGO ---
-                        Container(
-                          margin: const EdgeInsets.only(bottom: 24),
-                          decoration: BoxDecoration(
-                            border: Border.all(color: Colors.grey.shade400, width: 1.2),
-                            borderRadius: BorderRadius.circular(12),
-                            color: Colors.white,
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.all(16),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+      backgroundColor: _bgColor,
+      appBar: AppBar(
+        backgroundColor: _cardColor,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_new, color: _textPrimary),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        title: Text(
+          title,
+          style: const TextStyle(
+            color: _textPrimary,
+            fontWeight: FontWeight.bold,
+            fontSize: 20,
+          ),
+        ),
+        centerTitle: false,
+      ),
+      body: Column(
+        children: [
+          // --- HEADER INFO EVENTO ---
+          Container(
+            color: _cardColor,
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Divider(color: _dividerColor, height: 1),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    const Icon(Icons.location_on_outlined, color: _accentColor, size: 18),
+                    const SizedBox(width: 8),
+                    Text(location.isNotEmpty ? location : 'N/D',
+                        style: const TextStyle(color: _textPrimary, fontSize: 15)),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    const Icon(Icons.calendar_today_outlined, color: _accentColor, size: 18),
+                    const SizedBox(width: 8),
+                    Text(formattedDate,
+                        style: const TextStyle(color: _textPrimary, fontSize: 15)),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    const Icon(Icons.history, color: _textSecondary, size: 16),
+                    const SizedBox(width: 8),
+                    Text('Creato il $formattedCreated',
+                        style: const TextStyle(color: _textSecondary, fontSize: 13)),
+                  ],
+                ),
+                if (description.isNotEmpty) ...[
+                  const SizedBox(height: 14),
+                  const Divider(color: _dividerColor, height: 1),
+                  const SizedBox(height: 12),
+                  Text(
+                    description,
+                    style: const TextStyle(color: _textSecondary, fontSize: 14, height: 1.5),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          // --- BODY SCROLLABILE ---
+          Expanded(
+            child: StreamBuilder<QuerySnapshot>(
+              stream: eventDoc.reference.collection('prenotazioni').snapshots(),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator(color: _accentColor));
+                }
+                if (snapshot.hasError) {
+                  return Center(
+                      child: Text('Errore: ${snapshot.error}',
+                          style: const TextStyle(color: _textSecondary)));
+                }
+                final docs = snapshot.data?.docs ?? [];
+                final attive = docs.where((d) => (d['archiviata'] != true)).toList();
+                final archiviate = docs.where((d) => (d['archiviata'] == true)).toList();
+                final tipi = ['Apericena', 'Cena', 'Dopocena', 'Altro'];
+                final Map<String, int> riepilogo = {for (var t in tipi) t: 0};
+                int totale = 0;
+                for (final d in attive) {
+                  final tipo = d['tipo'] ?? 'Altro';
+                  int n = d['partecipanti'] is int
+                      ? d['partecipanti']
+                      : int.tryParse('${d['partecipanti']}') ?? 1;
+                  riepilogo[tipo] = (riepilogo[tipo] ?? 0) + n;
+                  totale += n;
+                }
+
+                return SingleChildScrollView(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // --- RIEPILOGO ---
+                      Container(
+                        decoration: BoxDecoration(
+                          color: _cardColor,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: _dividerColor),
+                        ),
+                        padding: const EdgeInsets.all(18),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
                               children: [
-                                const Text('Riepilogo Partecipanti (Attivi)', style: TextStyle(fontWeight: FontWeight.bold)),
-                                const SizedBox(height: 12),
-                                ...tipi.map((t) => Padding(
-                                  padding: const EdgeInsets.symmetric(vertical: 4),
+                                const Icon(Icons.people_alt_outlined, color: _accentColor, size: 18),
+                                const SizedBox(width: 8),
+                                const Text('Riepilogo Partecipanti',
+                                    style: TextStyle(
+                                        color: _textPrimary,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 15)),
+                              ],
+                            ),
+                            const SizedBox(height: 16),
+                            ...tipi.map((t) => Padding(
+                                  padding: const EdgeInsets.symmetric(vertical: 5),
                                   child: Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Text(t, style: const TextStyle(fontSize: 16)),
-                                      Text('${riepilogo[t]}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                                      Row(
+                                        children: [
+                                          Container(
+                                            width: 8,
+                                            height: 8,
+                                            decoration: BoxDecoration(
+                                              color: _tipoBadgeColor(t),
+                                              shape: BoxShape.circle,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 10),
+                                          Text(t,
+                                              style: const TextStyle(
+                                                  color: _textSecondary, fontSize: 14)),
+                                        ],
+                                      ),
+                                      Text('${riepilogo[t]}',
+                                          style: const TextStyle(
+                                              color: _textPrimary,
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: 15)),
                                     ],
                                   ),
                                 )),
-                                const Divider(height: 24),
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: const [
-                                    Text('Totale Partecipanti', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                                    // Il valore viene dopo
-                                  ],
-                                ),
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.end,
-                                  children: [
-                                    Text('$totale', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
-                                  ],
+                            const SizedBox(height: 8),
+                            const Divider(color: _dividerColor),
+                            const SizedBox(height: 4),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                const Text('Totale Partecipanti',
+                                    style: TextStyle(
+                                        color: _textPrimary,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 15)),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 14, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: _accentColor.withValues(alpha: 0.15),
+                                    borderRadius: BorderRadius.circular(20),
+                                    border: Border.all(color: _accentColor.withValues(alpha: 0.4)),
+                                  ),
+                                  child: Text('$totale',
+                                      style: const TextStyle(
+                                          color: _accentColor,
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 18)),
                                 ),
                               ],
                             ),
-                          ),
+                          ],
                         ),
-                        // --- LISTA ATTIVE ---
-                        const Text('Lista Prenotazioni Attive', style: TextStyle(fontWeight: FontWeight.bold)),
-                        const SizedBox(height: 8),
-                        _buildPrenotazioniCards(attive, context, action: (String isArchived) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(isArchived)),
-                          );
-                        }),
-                        const SizedBox(height: 24),
-                        // --- LISTA ARCHIVIATE ---
-                        const Text('Prenotazioni Archiviate', style: TextStyle(fontWeight: FontWeight.bold)),
-                        const SizedBox(height: 8),
-                        _buildPrenotazioniCards(archiviate, context, action: (String isArchived) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(isArchived)),
-                          );
-                        }),
-                      ],
-                    ),
-                  );
-                },
-              ),
+                      ),
+                      const SizedBox(height: 24),
+                      // --- LISTA ATTIVE ---
+                      _sectionHeader('Prenotazioni Attive', attive.length),
+                      const SizedBox(height: 12),
+                      _buildPrenotazioniCards(attive, context, action: (msg) {
+                        ScaffoldMessenger.of(context)
+                            .showSnackBar(SnackBar(content: Text(msg)));
+                      }),
+                      const SizedBox(height: 24),
+                      // --- LISTA ARCHIVIATE ---
+                      _sectionHeader('Archiviate', archiviate.length),
+                      const SizedBox(height: 12),
+                      _buildPrenotazioniCards(archiviate, context, action: (msg) {
+                        ScaffoldMessenger.of(context)
+                            .showSnackBar(SnackBar(content: Text(msg)));
+                      }),
+                      const SizedBox(height: 100), // spazio per i bottoni fissi
+                    ],
+                  ),
+                );
+              },
             ),
-            // --- BOTTONE ESPORTA PDF ---
+          ),
+        ],
+      ),
+      // --- BOTTONI FISSI IN BASSO ---
+      bottomNavigationBar: Container(
+        color: _cardColor,
+        padding: EdgeInsets.fromLTRB(
+            16, 12, 16, MediaQuery.of(context).padding.bottom + 12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Bottone aggiungi prenotazione
             SizedBox(
               width: double.infinity,
+              height: 50,
               child: ElevatedButton.icon(
-                icon: const Icon(Icons.picture_as_pdf),
-                label: const Text('Condividi PDF'),
-                onPressed: () async {
-                  final eventDateDT = eventDate?.toDate();
-                  final createdAtDT = createdAt?.toDate();
-                  final snapshot = await eventDoc.reference.collection('prenotazioni').get();
-                  final docs = snapshot.docs;
-                  final tipi = ['Apericena', 'Cena', 'Dopocena', 'Altro'];
-                  final Map<String, int> riepilogo = {for (var t in tipi) t: 0};
-                  int totale = 0;
-                  for (final d in docs.where((d) => (d['archiviata'] != true))) {
-                    final tipo = d['tipo'] ?? 'Altro';
-                    int n = d['partecipanti'] is int ? d['partecipanti'] : int.tryParse('${d['partecipanti']}') ?? 1;
-                    riepilogo[tipo] = (riepilogo[tipo] ?? 0) + n;
-                    totale += n;
-                  }
-                  try {
-                     await EventPdfGenerator.generateAndSave(
-                      title: title,
-                      description: description,
-                      location: location,
-                      eventDate: eventDateDT,
-                      createdAt: createdAtDT,
-                      riepilogo: riepilogo,
-                      totalePartecipanti: totale,
-                    );
-                  } catch (error) {
-                    print('Errore condivisione PDF: $error');
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Errore condivisione PDF: $error')),
-                      );
-                    }
-                  }
-                },
-              ),
-            ),
-            const SizedBox(height: 12),
-            // --- BOTTONE AGGIUNGI PRENOTAZIONE ---
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                icon: const Icon(Icons.add),
-                label: const Text('Aggiungi Prenotazione'),
+                icon: const Icon(Icons.add, color: Colors.black),
+                label: const Text('Aggiungi Prenotazione',
+                    style: TextStyle(
+                        color: Colors.black,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15)),
                 onPressed: () {
                   showModalBottomSheet(
                     context: context,
                     isScrollControlled: true,
+                    backgroundColor: _cardColor,
+                    shape: const RoundedRectangleBorder(
+                      borderRadius:
+                          BorderRadius.vertical(top: Radius.circular(20)),
+                    ),
                     builder: (context) => PrenotazioneFormSheet(
                       onSubmit: (prenotazione) async {
-                        // Salva la prenotazione nella subcollection
                         await eventDoc.reference.collection('prenotazioni').add({
                           ...prenotazione,
                           'archiviata': false,
@@ -200,6 +280,69 @@ class EventDetailPage extends StatelessWidget {
                     ),
                   );
                 },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: _accentColor,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12)),
+                  elevation: 0,
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            // Bottone salva/condividi PDF - logica invariata
+            SizedBox(
+              width: double.infinity,
+              height: 46,
+              child: OutlinedButton.icon(
+                icon: const Icon(Icons.picture_as_pdf_outlined,
+                    color: _textSecondary, size: 18),
+                label: const Text('Salva e Condividi PDF',
+                    style: TextStyle(color: _textSecondary, fontSize: 14)),
+                onPressed: () async {
+                  final data2 = eventDoc.data() as Map<String, dynamic>;
+                  final title2 = data2['title'] ?? '';
+                  final description2 = data2['description'] ?? '';
+                  final location2 = data2['location'] ?? '';
+                  final eventDate2 = data2['eventDate'] as Timestamp?;
+                  final createdAt2 = data2['createdAt'] as Timestamp?;
+                  final snapshot =
+                      await eventDoc.reference.collection('prenotazioni').get();
+                  final docs2 = snapshot.docs;
+                  final tipi2 = ['Apericena', 'Cena', 'Dopocena', 'Altro'];
+                  final Map<String, int> riepilogo2 = {for (var t in tipi2) t: 0};
+                  int totale2 = 0;
+                  for (final d in docs2.where((d) => (d['archiviata'] != true))) {
+                    final tipo = d['tipo'] ?? 'Altro';
+                    int n = d['partecipanti'] is int
+                        ? d['partecipanti']
+                        : int.tryParse('${d['partecipanti']}') ?? 1;
+                    riepilogo2[tipo] = (riepilogo2[tipo] ?? 0) + n;
+                    totale2 += n;
+                  }
+                  try {
+                    await EventPdfGenerator.saveAndSharePdf(
+                      title: title2,
+                      description: description2,
+                      location: location2,
+                      eventDate: eventDate2?.toDate(),
+                      createdAt: createdAt2?.toDate(),
+                      riepilogo: riepilogo2,
+                      totalePartecipanti: totale2,
+                    );
+                  } catch (error) {
+                    print('Errore condivisione PDF: $error');
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Errore PDF: $error')),
+                      );
+                    }
+                  }
+                },
+                style: OutlinedButton.styleFrom(
+                  side: const BorderSide(color: _dividerColor),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12)),
+                ),
               ),
             ),
           ],
@@ -208,11 +351,45 @@ class EventDetailPage extends StatelessWidget {
     );
   }
 
-  Widget _buildPrenotazioniCards(List<QueryDocumentSnapshot> docs,  BuildContext context, {required Function(String) action}) {
+  Widget _sectionHeader(String label, int count) {
+    return Row(
+      children: [
+        Text(label,
+            style: const TextStyle(
+                color: _textPrimary,
+                fontWeight: FontWeight.bold,
+                fontSize: 16)),
+        const SizedBox(width: 8),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+          decoration: BoxDecoration(
+            color: _surfaceColor,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Text('$count',
+              style: const TextStyle(color: _textSecondary, fontSize: 12)),
+        ),
+      ],
+    );
+  }
+
+  Color _tipoBadgeColor(String tipo) {
+    switch (tipo) {
+      case 'Apericena': return const Color(0xFF4FC3F7);
+      case 'Cena': return const Color(0xFFCE93D8);
+      case 'Dopocena': return const Color(0xFF80CBC4);
+      default: return const Color(0xFF9E9E9E);
+    }
+  }
+
+  Widget _buildPrenotazioniCards(List<QueryDocumentSnapshot> docs, BuildContext context, {required Function(String) action}) {
     if (docs.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 8),
-        child: Text('Nessuna prenotazione'),
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Center(
+          child: Text('Nessuna prenotazione',
+              style: TextStyle(color: _textSecondary, fontStyle: FontStyle.italic)),
+        ),
       );
     }
     return Column(
@@ -220,74 +397,83 @@ class EventDetailPage extends StatelessWidget {
         final data = d.data() as Map<String, dynamic>;
         final isArchived = data['archiviata'] == true;
         final tipo = data['tipo'] ?? '';
-        Color chipColor;
-        switch (tipo) {
-          case 'Apericena': chipColor = Colors.blue.shade100; break;
-          case 'Cena': chipColor = Colors.purple.shade100; break;
-          case 'Dopocena': chipColor = Colors.green.shade100; break;
-          case 'Altro': chipColor = Colors.grey.shade200; break;
-          default: chipColor = Colors.grey.shade200;
-        }
+        final badgeColor = _tipoBadgeColor(tipo);
+        final avatarLetter = (data['nominativo'] ?? '?').toString().isNotEmpty
+            ? (data['nominativo'] ?? '?').toString().substring(0, 1).toUpperCase()
+            : '?';
+
         return Container(
-          margin: const EdgeInsets.symmetric(vertical: 6),
+          margin: const EdgeInsets.only(bottom: 10),
           decoration: BoxDecoration(
-            border: Border.all(color: Colors.grey.shade400, width: 1.2),
-            borderRadius: BorderRadius.circular(12),
-            color: Colors.white,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.grey.withOpacity(0.08), // fallback to withOpacity for compatibility
-                blurRadius: 6,
-                offset: const Offset(0, 2),
-              ),
-            ],
+            color: _cardColor,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: _dividerColor),
           ),
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
                     CircleAvatar(
-                      backgroundColor: chipColor,
-                      child: Text((data['nominativo'] ?? '?').toString().substring(0, 1).toUpperCase()),
+                      radius: 18,
+                      backgroundColor: badgeColor.withValues(alpha: 0.2),
+                      child: Text(avatarLetter,
+                          style: TextStyle(color: badgeColor, fontWeight: FontWeight.bold)),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         data['nominativo'] ?? '',
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                        style: const TextStyle(
+                            color: _textPrimary,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16),
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     IconButton(
-                      icon: Icon(isArchived ? Icons.unarchive : Icons.archive_outlined),
-                      tooltip: isArchived ? 'Ripristina prenotazione' : 'Archivia prenotazione',
+                      icon: Icon(
+                        isArchived ? Icons.unarchive_outlined : Icons.archive_outlined,
+                        color: _textSecondary,
+                        size: 20,
+                      ),
+                      tooltip: isArchived ? 'Ripristina' : 'Archivia',
                       onPressed: () async {
                         await d.reference.update({'archiviata': !isArchived});
-                        action(isArchived ? 'ripristinata' : 'archiviata');
+                        action(isArchived ? 'Prenotazione ripristinata' : 'Prenotazione archiviata');
                       },
                     ),
                     IconButton(
-                      icon: const Icon(Icons.delete_outline),
-                      tooltip: isArchived ? 'Elimina prenotazione' : 'Solo prenotazioni archiviate possono essere eliminate',
+                      icon: Icon(
+                        Icons.delete_outline,
+                        color: isArchived ? Colors.red.shade300 : _dividerColor,
+                        size: 20,
+                      ),
+                      tooltip: isArchived
+                          ? 'Elimina prenotazione'
+                          : 'Solo le prenotazioni archiviate possono essere eliminate',
                       onPressed: isArchived
                           ? () async {
                               final confirmed = await showDialog<bool>(
                                 context: context,
                                 builder: (ctx) => AlertDialog(
-                                  title: const Text('Conferma eliminazione'),
-                                  content: const Text('Vuoi davvero eliminare questa prenotazione?'),
+                                  backgroundColor: _cardColor,
+                                  title: const Text('Conferma eliminazione',
+                                      style: TextStyle(color: _textPrimary)),
+                                  content: const Text(
+                                      'Vuoi davvero eliminare questa prenotazione?',
+                                      style: TextStyle(color: _textSecondary)),
                                   actions: [
                                     TextButton(
-                                      onPressed: () => Navigator.of(ctx).pop(false),
-                                      child: const Text('Annulla'),
-                                    ),
+                                        onPressed: () => Navigator.of(ctx).pop(false),
+                                        child: const Text('Annulla',
+                                            style: TextStyle(color: _textSecondary))),
                                     TextButton(
-                                      onPressed: () => Navigator.of(ctx).pop(true),
-                                      child: const Text('Elimina'),
-                                    ),
+                                        onPressed: () => Navigator.of(ctx).pop(true),
+                                        child: Text('Elimina',
+                                            style: TextStyle(color: Colors.red.shade300))),
                                   ],
                                 ),
                               );
@@ -296,67 +482,90 @@ class EventDetailPage extends StatelessWidget {
                                   await d.reference.delete();
                                   if (context.mounted) {
                                     ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(content: Text('Prenotazione eliminata')),
-                                    );
+                                        const SnackBar(
+                                            content: Text('Prenotazione eliminata')));
                                   }
                                 } catch (e) {
                                   if (context.mounted) {
                                     ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(content: Text('Errore eliminazione: $e')),
-                                    );
+                                        SnackBar(content: Text('Errore: $e')));
                                   }
                                 }
                               }
                             }
                           : null,
-                      color: isArchived ? null : Colors.grey,
                     ),
                   ],
                 ),
                 const SizedBox(height: 8),
-                Row(
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 6,
                   children: [
+                    // Badge tipo
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                       decoration: BoxDecoration(
-                        color: chipColor,
-                        borderRadius: BorderRadius.circular(8),
+                        color: badgeColor.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: badgeColor.withValues(alpha: 0.4)),
                       ),
-                      child: Text(tipo, style: const TextStyle(fontSize: 14)),
+                      child: Text(tipo,
+                          style: TextStyle(
+                              color: badgeColor,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600)),
                     ),
-                    const SizedBox(width: 16),
-                    const Icon(Icons.people_outline, size: 16),
-                    const SizedBox(width: 4),
-                    Text('N. ${data['partecipanti'] ?? ''}'),
-                    const SizedBox(width: 16),
-                    const Icon(Icons.access_time, size: 16),
-                    const SizedBox(width: 4),
-                    Text(data['orario'] ?? ''),
+                    // Partecipanti
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.people_outline, size: 14, color: _textSecondary),
+                        const SizedBox(width: 4),
+                        Text('${data['partecipanti'] ?? ''}',
+                            style: const TextStyle(color: _textSecondary, fontSize: 13)),
+                      ],
+                    ),
+                    // Orario
+                    if ((data['orario'] ?? '').toString().isNotEmpty)
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.access_time, size: 14, color: _textSecondary),
+                          const SizedBox(width: 4),
+                          Text(data['orario'] ?? '',
+                              style: const TextStyle(color: _textSecondary, fontSize: 13)),
+                        ],
+                      ),
                   ],
                 ),
-                if ((data['contatto'] ?? '').toString().isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.contact_phone_outlined, size: 16),
-                        const SizedBox(width: 4),
-                        Text(data['contatto'] ?? ''),
-                      ],
-                    ),
+                if ((data['contatto'] ?? '').toString().isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      const Icon(Icons.contact_phone_outlined, size: 14, color: _textSecondary),
+                      const SizedBox(width: 6),
+                      Text(data['contatto'] ?? '',
+                          style: const TextStyle(color: _textSecondary, fontSize: 13)),
+                    ],
                   ),
-                if ((data['note'] ?? '').toString().isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Icon(Icons.note_outlined, size: 16),
-                        const SizedBox(width: 4),
-                        Flexible(child: Text(data['note'] ?? "", maxLines: 3, overflow: TextOverflow.ellipsis)),
-                      ],
-                    ),
+                ],
+                if ((data['note'] ?? '').toString().isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(Icons.note_outlined, size: 14, color: _textSecondary),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(data['note'] ?? '',
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: _textSecondary, fontSize: 13)),
+                      ),
+                    ],
                   ),
+                ],
               ],
             ),
           ),

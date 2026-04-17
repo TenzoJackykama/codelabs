@@ -3,11 +3,12 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:pdf/pdf.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 
 class EventPdfGenerator {
   /// Genera il PDF e lo salva internamente, mostrando il path in console.
-  static Future<void> generateAndSave({
+  static Future<String> generateAndSave({
     required String title,
     required String description,
     required String location,
@@ -30,6 +31,34 @@ class EventPdfGenerator {
     final file = File(path);
     await file.writeAsBytes(await pdf.save(), flush: true);
     print('PDF salvato in: $path');
+    return path;
+  }
+
+  /// Permette di condividere il PDF generato tramite share_plus, salvandolo prima internamente.
+  static Future<void> saveAndSharePdf({
+    required String title,
+    required String description,
+    required String location,
+    required DateTime? eventDate,
+    required DateTime? createdAt,
+    required Map<String, int> riepilogo,
+    required int totalePartecipanti,
+  }) async {
+    // Prima salva il PDF e ottieni il path
+    final path = await generateAndSave(
+      title: title,
+      description: description,
+      location: location,
+      eventDate: eventDate,
+      createdAt: createdAt,
+      riepilogo: riepilogo,
+      totalePartecipanti: totalePartecipanti,
+    );
+    // Poi condividi il file salvato
+    await SharePlus.instance.share(ShareParams(
+      files: [XFile(path)],
+      text: 'Ecco il riepilogo dell\'evento "$title"',
+    ));
   }
 
   static pw.Document _buildPdf({
