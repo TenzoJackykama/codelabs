@@ -9,7 +9,7 @@ import 'admin_pages/admin_scaffold.dart';
 import 'admin_pages/admin_state.dart';
 import 'create_event_page.dart';
 import 'events_list_page.dart';
-import 'user_app_bar.dart';
+// import 'user_app_bar.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -56,123 +56,194 @@ class _HomePageState extends State<HomePage> {
     if (isAdmin == null) {
       return const Center(child: CircularProgressIndicator());
     }
-    // Wrappa tutta la home con AdminScaffold
     return AdminScaffold(
       isAdmin: isAdmin,
       child: Scaffold(
-        appBar: const UserAppBar(title: 'The Club'),
-        body: ListView(
-          children: <Widget>[
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 24),
-              child: Center(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(24),
+        backgroundColor: Colors.transparent,
+        body: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Color(0xFF2C2321),
+                Color(0xFF1A1616),
+                Color(0xFF0D0B0B),
+              ],
+            ),
+          ),
+          child: SafeArea(
+            child: Column(
+              children: [
+                const SizedBox(height: 24),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
                   child: Image.asset(
-                    'assets/codelab.png',
-                    height: 120,
-                    fit: BoxFit.cover,
+                    'assets/club_icon.png',
+                    height: 90,
+                    fit: BoxFit.contain,
                   ),
                 ),
-              ),
-            ),
-            const Divider(
-              height: 38,
-              thickness: 1.2,
-              indent: 32,
-              endIndent: 32,
-              color: Colors.grey,
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-              child: Card(
-                elevation: 2,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
+                const SizedBox(height: 24),
+                Text(
+                  'BENVENUTO',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 24,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 2.0,
+                    fontFamily: 'Roboto', // Use Montserrat if available
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 8),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 32),
+                  child: Text(
+                    'Gestisci i tuoi eventi Club, Party e Moto Run con facilità.',
+                    style: TextStyle(
+                      color: Colors.white70,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w400,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+                const SizedBox(height: 28),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
                   child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      ElevatedButton.icon(
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => CreateEventPage(),
-                            ),
-                          );
-                        },
-                        icon: const Icon(Icons.add, size: 28),
-                        label: const Text('Crea Nuovo Evento', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                        style: ElevatedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 18),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => CreateEventPage(),
+                              ),
+                            );
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Color(0xFFE57C1E), // darker orange
+                            padding: const EdgeInsets.symmetric(vertical: 18),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                            elevation: 2,
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: const [
+                              SizedBox(),
+                              Text(
+                                'CREA NUOVO EVENTO',
+                                style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Colors.black),
+                              ),
+                              Icon(Icons.add, size: 28, color: Colors.black),
+                            ],
+                          ),
                         ),
                       ),
                       const SizedBox(height: 16),
-                      OutlinedButton.icon(
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => EventsListPage(),
-                            ),
-                          );
-                        },
-                        icon: const Icon(Icons.list, size: 26),
-                        label: const Text('Vedi Tutti gli Eventi', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
-                        style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                          side: BorderSide(color: Theme.of(context).colorScheme.primary, width: 1.5),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton(
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => EventsListPage(),
+                              ),
+                            );
+                          },
+                          style: OutlinedButton.styleFrom(
+                            backgroundColor: const Color(0xFF23201D),
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                            side: const BorderSide(color: Color(0xFFE57C1E), width: 2),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: const [
+                              SizedBox(),
+                              Text(
+                                'VEDI TUTTI GLI EVENTI',
+                                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xFFE57C1E)),
+                              ),
+                              Icon(Icons.folder_open_rounded, size: 26, color: Color(0xFFE57C1E)),
+                            ],
+                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
-              ),
-            ),
-            const SizedBox(height: 32),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-              child: ElevatedButton.icon(
-                icon: const Icon(Icons.logout, color: Colors.white),
-                label: const Text('Logout', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.white)),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.red,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                const SizedBox(height: 32),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(vertical: 18),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withAlpha((0.3 * 255).toInt()),
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: Column(
+                            children: const [
+                              Text(
+                                'PROSSIMI EVENTI',
+                                style: TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w500),
+                              ),
+                              SizedBox(height: 6),
+                              Text(
+                                '4',
+                                style: TextStyle(color: Color(0xFFE57C1E), fontSize: 22, fontWeight: FontWeight.bold),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(vertical: 18),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withAlpha((0.3 * 255).toInt()),
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: Column(
+                            children: const [
+                              Text(
+                                'PARTECIPANTI',
+                                style: TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w500),
+                              ),
+                              SizedBox(height: 6),
+                              Text(
+                                '128',
+                                style: TextStyle(color: Color(0xFFE57C1E), fontSize: 22, fontWeight: FontWeight.bold),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                onPressed: () async {
-                  final confirmed = await showDialog<bool>(
-                    context: context,
-                    builder: (ctx) => AlertDialog(
-                      title: const Text('Conferma logout'),
-                      content: const Text('Vuoi davvero uscire dall\'app?'),
-                      actions: [
-                        TextButton(
-                          onPressed: () => Navigator.of(ctx).pop(false),
-                          child: const Text('Annulla'),
-                        ),
-                        TextButton(
-                          onPressed: () => Navigator.of(ctx).pop(true),
-                          child: const Text('Logout', style: TextStyle(color: Colors.red)),
-                        ),
-                      ],
-                    ),
-                  );
-                  if (confirmed == true) {
-                    await FirebaseAuth.instance.signOut();
-                    if (mounted) {
-                      Navigator.of(context).popUntil((route) => route.isFirst);
-                    }
-                  }
-                },
-              ),
+                const Spacer(),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 18),
+                  child: Text(
+                    'THE CLUB © 2025 - RIDE & PARTY',
+                    style: TextStyle(color: Colors.white38, fontSize: 13, letterSpacing: 1.1),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 24),
-          ],
+          ),
         ),
       ),
     );
