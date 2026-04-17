@@ -5,11 +5,9 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
-import 'admin_pages/admin_scaffold.dart';
-import 'admin_pages/admin_state.dart';
 import 'create_event_page.dart';
 import 'events_list_page.dart';
-// import 'user_app_bar.dart';
+import 'local_counts.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -19,232 +17,326 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
+  int _futureEvents = 0;
+  int _futurePeople = 0;
+  bool _syncing = false;
+
   @override
   void initState() {
     super.initState();
-    _checkAdmin();
-    adminState.addListener(_onAdminChanged);
+    _loadCounts();
   }
 
-  @override
-  void dispose() {
-    adminState.removeListener(_onAdminChanged);
-    super.dispose();
+  Future<void> _loadCounts() async {
+    final events = await LocalCounts.getFutureEventsCount();
+    final people = await LocalCounts.getFuturePeopleCount();
+    setState(() {
+      _futureEvents = events;
+      _futurePeople = people;
+    });
   }
 
-  void _onAdminChanged() {
-    setState(() {});
-  }
-
-  Future<void> _checkAdmin() async {
-    final user = FirebaseAuth.instance.currentUser;
-    if (user != null) {
-      final token = await user.getIdTokenResult(true);
-      debugPrint('Firebase claims: \\${token.claims}');
-      adminState.value = token.claims?['admin'] == true;
-      if (adminState.value != true) {
-        debugPrint('Utente NON admin o claim non presente. Claims: \\${token.claims}');
-      }
-    } else {
-      adminState.value = false;
-    }
+  Future<void> _syncCounts() async {
+    setState(() => _syncing = true);
+    await _loadCounts();
+    setState(() => _syncing = false);
   }
 
   @override
   Widget build(BuildContext context) {
-    final isAdmin = adminState.value;
-    if (isAdmin == null) {
-      return const Center(child: CircularProgressIndicator());
-    }
-    return AdminScaffold(
-      isAdmin: isAdmin,
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        body: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Color(0xFF2C2321),
-                Color(0xFF1A1616),
-                Color(0xFF0D0B0B),
-              ],
-            ),
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color(0xFF2C2321),
+              Color(0xFF1A1616),
+              Color(0xFF0D0B0B),
+            ],
           ),
-          child: SafeArea(
-            child: Column(
-              children: [
-                const SizedBox(height: 24),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(16),
-                  child: Image.asset(
-                    'assets/club_icon.png',
-                    height: 90,
-                    fit: BoxFit.contain,
-                  ),
+        ),
+        child: SafeArea(
+          child: Column(
+            children: [
+            const SizedBox(height: 24),
+            // Logo
+            Image.asset('assets/club_icon.png', height: 90),
+            const SizedBox(height: 16),
+            // Welcome text
+            const Text(
+              'BENVENUTO',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 2,
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 32),
+              child: Text(
+                'Gestisci i tuoi eventi Club, Party e Moto Run con facilità.',
+                style: TextStyle(
+                  color: Colors.white70,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w400,
                 ),
-                const SizedBox(height: 24),
-                Text(
-                  'BENVENUTO',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 24,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 2.0,
-                    fontFamily: 'Roboto', // Use Montserrat if available
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 8),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 32),
-                  child: Text(
-                    'Gestisci i tuoi eventi Club, Party e Moto Run con facilità.',
-                    style: TextStyle(
-                      color: Colors.white70,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w400,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-                const SizedBox(height: 28),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  child: Column(
-                    children: [
-                      SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton(
-                          onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => CreateEventPage(),
-                              ),
-                            );
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Color(0xFFE57C1E), // darker orange
-                            padding: const EdgeInsets.symmetric(vertical: 18),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                            elevation: 2,
+                textAlign: TextAlign.center,
+              ),
+            ),
+            const SizedBox(height: 28),
+            // Buttons
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Column(
+                children: [
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => CreateEventPage(),
                           ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: const [
-                              SizedBox(),
-                              Text(
+                        );
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFFE57C1E),
+                        padding: const EdgeInsets.symmetric(vertical: 18),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                        elevation: 2,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: const [
+                          Expanded(
+                            flex: 2,
+                            child: Padding(
+                              padding: EdgeInsets.only(left: 25.0),
+                              child: Text(
                                 'CREA NUOVO EVENTO',
                                 style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Colors.black),
                               ),
-                              Icon(Icons.add, size: 28, color: Colors.black),
-                            ],
+                            ),
                           ),
-                        ),
+                          Expanded(
+                            child: Icon(Icons.add, size: 28, color: Colors.black),
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 16),
-                      SizedBox(
-                        width: double.infinity,
-                        child: OutlinedButton(
-                          onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => EventsListPage(),
-                              ),
-                            );
-                          },
-                          style: OutlinedButton.styleFrom(
-                            backgroundColor: const Color(0xFF23201D),
-                            padding: const EdgeInsets.symmetric(vertical: 16),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                            side: const BorderSide(color: Color(0xFFE57C1E), width: 2),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => EventsListPage(),
                           ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: const [
-                              SizedBox(),
-                              Text(
+                        );
+                      },
+                      style: OutlinedButton.styleFrom(
+                        backgroundColor: const Color(0xFF23201D),
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                        side: const BorderSide(color: Color(0xFFE57C1E), width: 2),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: const [
+                          Expanded(
+                            flex: 2,
+                            child: Padding(
+                              padding: EdgeInsets.only(left: 25.0),
+                              child: Text(
                                 'VEDI TUTTI GLI EVENTI',
                                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xFFE57C1E)),
                               ),
-                              Icon(Icons.folder_open_rounded, size: 26, color: Color(0xFFE57C1E)),
-                            ],
+                            ),
                           ),
-                        ),
+                          Expanded(
+                            child: Icon(Icons.folder_open_rounded, size: 26, color: Color(0xFFE57C1E)),
+                          ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
-                ),
-                const SizedBox(height: 32),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                ],
+              ),
+            ),
+            const SizedBox(height: 24),
+            // Counters card
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Card(
+                color: Colors.black.withAlpha((0.3 * 255).toInt()),
+                elevation: 8,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 18),
                   child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
                       Expanded(
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 18),
-                          decoration: BoxDecoration(
-                            color: Colors.black.withAlpha((0.3 * 255).toInt()),
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Column(
-                            children: const [
-                              Text(
-                                'PROSSIMI EVENTI',
-                                style: TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w500),
+                        child: Column(
+                          children: [
+                            const Text(
+                              'PROSSIMI EVENTI',
+                              style: TextStyle(
+                                color: Colors.white70,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: 1.1,
                               ),
-                              SizedBox(height: 6),
-                              Text(
-                                '4',
-                                style: TextStyle(color: Color(0xFFE57C1E), fontSize: 22, fontWeight: FontWeight.bold),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              '$_futureEvents',
+                              style: const TextStyle(
+                                color: Color(0xFFE57C1E),
+                                fontSize: 28,
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: 1.2,
+                                shadows: [Shadow(color: Colors.black54, blurRadius: 4)],
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ),
-                      const SizedBox(width: 16),
+                      Container(
+                        width: 1.5,
+                        height: 40,
+                        margin: const EdgeInsets.symmetric(horizontal: 18),
+                        color: Colors.white24,
+                      ),
                       Expanded(
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 18),
-                          decoration: BoxDecoration(
-                            color: Colors.black.withAlpha((0.3 * 255).toInt()),
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Column(
-                            children: const [
-                              Text(
-                                'PARTECIPANTI',
-                                style: TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w500),
+                        child: Column(
+                          children: [
+                            const Text(
+                              'PARTECIPANTI',
+                              style: TextStyle(
+                                color: Colors.white70,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: 1.1,
                               ),
-                              SizedBox(height: 6),
-                              Text(
-                                '128',
-                                style: TextStyle(color: Color(0xFFE57C1E), fontSize: 22, fontWeight: FontWeight.bold),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              '$_futurePeople',
+                              style: const TextStyle(
+                                color: Color(0xFFE57C1E),
+                                fontSize: 28,
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: 1.2,
+                                shadows: [Shadow(color: Colors.black54, blurRadius: 4)],
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
                   ),
                 ),
-                const Spacer(),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 18),
-                  child: Text(
-                    'THE CLUB © 2025 - RIDE & PARTY',
-                    style: TextStyle(color: Colors.white38, fontSize: 13, letterSpacing: 1.1),
-                    textAlign: TextAlign.center,
+              ),
+            ),
+            const SizedBox(height: 12),
+            // Elegant sync button
+            GestureDetector(
+              onTap: _syncing ? null : _syncCounts,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+                decoration: BoxDecoration(
+                  color: Colors.black.withAlpha((0.3 * 255).toInt()),
+                  borderRadius: BorderRadius.circular(24),
+                  boxShadow: const [
+                    BoxShadow(color: Colors.black26, blurRadius: 8, offset: Offset(0, 2)),
+                  ],
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _syncing
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.5,
+                              valueColor: AlwaysStoppedAnimation<Color>(Color(0xFFE57C1E)),
+                            ),
+                          )
+                        : const Icon(Icons.sync, color: Color(0xFFE57C1E), size: 20),
+                    const SizedBox(width: 8),
+                    Text(
+                      _syncing ? 'Sincronizzo...' : 'Aggiorna dati',
+                      style: const TextStyle(
+                        color: Color(0xFFE57C1E),
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+              const SizedBox(height: 8),
+              GestureDetector(
+                onTap: () async {
+                await FirebaseAuth.instance.signOut();
+              },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withAlpha((0.3 * 255).toInt()),
+                    borderRadius: BorderRadius.circular(24),
+                    boxShadow: const [
+                      BoxShadow(color: Colors.black26, blurRadius: 8, offset: Offset(0, 2)),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // const SizedBox(
+                      //   width: 20,
+                      //   height: 20,
+                      //   child: CircularProgressIndicator(
+                      //     strokeWidth: 2.5,
+                      //     valueColor: AlwaysStoppedAnimation<Color>(Color(0xFFE57C1E)),
+                      //   ),
+                      // )
+                      //     : 
+                      const Icon(Icons.logout, color: Color(0xFFE57C1E), size: 20),
+                      const SizedBox(width: 8),
+                      Text(
+                       'Logout',
+                        style: const TextStyle(
+                          color: Color(0xFFE57C1E),
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
+              ),
+            const Spacer(),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 18),
+              child: Text(
+                'THE CLUB © 2025 - RIDE & PARTY',
+                style: TextStyle(color: Colors.white38, fontSize: 13, letterSpacing: 1.1),
+                textAlign: TextAlign.center,
+              ),
             ),
-          ),
+          ],
         ),
+      ),
       ),
     );
   }

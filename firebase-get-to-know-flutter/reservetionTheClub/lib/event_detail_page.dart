@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import 'admin_pages/event_pdf_generator.dart';
+import 'local_counts.dart';
 import 'prenotazione_form_sheet.dart';
 
 // Design colors
@@ -375,9 +376,15 @@ class EventDetailPage extends StatelessWidget {
                               'archiviata': false,
                               'createdAt': FieldValue.serverTimestamp(),
                             });
-                      },
-                    ),
-                  );
+                        // Increment local future people count
+                        final n = prenotazione['partecipanti'] is int
+                          ? prenotazione['partecipanti']
+                          : int.tryParse('${prenotazione['partecipanti']}') ?? 1;
+                        for (int i = 0; i < n; i++) {
+                          await LocalCounts.incrementFuturePeople();
+                        }
+                      },),
+                   );
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: _accentColor,

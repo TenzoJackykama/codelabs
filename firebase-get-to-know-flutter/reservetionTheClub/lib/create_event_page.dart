@@ -6,6 +6,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'FirebaseTracking/firebase_event_tracker.dart';
+import 'local_counts.dart';
 
 class CreateEventPage extends StatefulWidget {
   const CreateEventPage({super.key});
@@ -79,6 +80,9 @@ class _CreateEventPageState extends State<CreateEventPage> {
         );
         print('Evento creato con ID: \\${docRef.id}');
       });
+
+      // Increment local future events count
+      await LocalCounts.incrementFutureEvents();
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
