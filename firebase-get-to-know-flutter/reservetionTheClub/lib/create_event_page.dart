@@ -102,25 +102,60 @@ class _CreateEventPageState extends State<CreateEventPage> {
   Widget build(BuildContext context) {
     final selectedDateText = _selectedDate == null
         ? 'Nessuna data selezionata'
-        : '${_selectedDate!.day}/${_selectedDate!.month}/${_selectedDate!.year} '
-            '${_selectedDate!.hour.toString().padLeft(2, '0')}:'
-            '${_selectedDate!.minute.toString().padLeft(2, '0')}';
-
+        : '${_selectedDate!.day.toString().padLeft(2, '0')}/'
+          '${_selectedDate!.month.toString().padLeft(2, '0')}/'
+          '${_selectedDate!.year}';
     return Scaffold(
-      appBar: const UserAppBar(title: 'Crea Evento'),
+      resizeToAvoidBottomInset: true,
+      backgroundColor: const Color(0xFF181818),
+      appBar: AppBar(
+        backgroundColor: const Color(0xFF181818),
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Colors.white, size: 28),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        title: const Text(
+          'Crea Evento',
+          style: TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+            fontSize: 26,
+            letterSpacing: 1.2,
+          ),
+        ),
+        centerTitle: false,
+      ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
+        child: SingleChildScrollView(
+          padding: EdgeInsets.all(20),
           child: Form(
             key: _formKey,
-            child: ListView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                const SizedBox(height: 8),
                 TextFormField(
                   controller: _titleController,
-                  decoration: const InputDecoration(
+                  style: const TextStyle(color: Colors.white),
+                  decoration: InputDecoration(
                     labelText: 'Titolo evento',
-                    border: OutlineInputBorder(),
-                    prefixIcon: Icon(Icons.event),
+                    labelStyle: const TextStyle(color: Color(0xFFB0B3B8)),
+                    filled: true,
+                    fillColor: const Color(0xFF232323),
+                    prefixIcon: const Icon(Icons.event, color: Color(0xFFEE8C2B)),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: const BorderSide(color: Color(0xFF232323)),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: const BorderSide(color: Color(0xFF232323)),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: const BorderSide(color: Color(0xFFEE8C2B), width: 1.5),
+                    ),
                   ),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
@@ -129,14 +164,30 @@ class _CreateEventPageState extends State<CreateEventPage> {
                     return null;
                   },
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 18),
                 TextFormField(
                   controller: _descriptionController,
-                  maxLines: 4,
-                  decoration: const InputDecoration(
+                  style: const TextStyle(color: Colors.white),
+                  minLines: 1,
+                  maxLines: null,
+                  decoration: InputDecoration(
                     labelText: 'Descrizione',
-                    border: OutlineInputBorder(),
-                    prefixIcon: Icon(Icons.description),
+                    labelStyle: const TextStyle(color: Color(0xFFB0B3B8)),
+                    filled: true,
+                    fillColor: const Color(0xFF232323),
+                    prefixIcon: const Icon(Icons.description, color: Color(0xFFEE8C2B)),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: const BorderSide(color: Color(0xFF232323)),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: const BorderSide(color: Color(0xFF232323)),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: const BorderSide(color: Color(0xFFEE8C2B), width: 1.5),
+                    ),
                   ),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
@@ -145,32 +196,47 @@ class _CreateEventPageState extends State<CreateEventPage> {
                     return null;
                   },
                 ),
-                const SizedBox(height: 16),
-                Card(
+                const SizedBox(height: 18),
+                // Campo data/ora con evidenza
+                Container(
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF232323),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: Color(0xFFEE8C2B), width: 1.2),
+                  ),
                   child: ListTile(
-                    leading: const Icon(Icons.calendar_today),
-                    title: Text(_selectedDate == null
-                        ? 'Nessuna data selezionata'
-                        : '${_selectedDate!.day}/${_selectedDate!.month}/${_selectedDate!.year}'),
+                    leading: const Icon(Icons.calendar_today, color: Color(0xFFEE8C2B)),
+                    title: Text(
+                      selectedDateText,
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w500),
+                    ),
                     trailing: TextButton(
                       onPressed: _pickDate,
-                      child: const Text('Seleziona Data'),
+                      child: const Text('Seleziona Data', style: TextStyle(color: Color(0xFFEE8C2B))),
                     ),
                   ),
                 ),
-                const SizedBox(height: 24),
-                ElevatedButton.icon(
-                  onPressed: _isSaving ? null : _saveEvent,
-                  icon: _isSaving
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.save),
-                  label: Text(_isSaving ? 'Salvataggio...' : 'Salva Evento'),
-                  style: ElevatedButton.styleFrom(
-                    padding: const EdgeInsets.all(16),
+                const SizedBox(height: 32),
+                SizedBox(
+                  width: double.infinity,
+                  height: 54,
+                  child: ElevatedButton.icon(
+                    onPressed: _isSaving ? null : _saveEvent,
+                    icon: _isSaving
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                          )
+                        : const Icon(Icons.save, color: Colors.white),
+                    label: Text(_isSaving ? 'Salvataggio...' : 'Salva Evento',
+                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFFEE8C2B),
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      elevation: 0,
+                    ),
                   ),
                 ),
               ],

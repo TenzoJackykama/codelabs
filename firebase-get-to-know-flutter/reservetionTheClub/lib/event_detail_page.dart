@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+
 import 'admin_pages/event_pdf_generator.dart';
 import 'prenotazione_form_sheet.dart';
 
@@ -15,6 +16,7 @@ const _dividerColor = Color(0xFF2C2C2C);
 
 class EventDetailPage extends StatelessWidget {
   final DocumentSnapshot eventDoc;
+
   const EventDetailPage({super.key, required this.eventDoc});
 
   @override
@@ -51,72 +53,118 @@ class EventDetailPage extends StatelessWidget {
         ),
         centerTitle: false,
       ),
-      body: Column(
-        children: [
-          // --- HEADER INFO EVENTO ---
-          Container(
-            color: _cardColor,
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Divider(color: _dividerColor, height: 1),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    const Icon(Icons.location_on_outlined, color: _accentColor, size: 18),
-                    const SizedBox(width: 8),
-                    Text(location.isNotEmpty ? location : 'N/D',
-                        style: const TextStyle(color: _textPrimary, fontSize: 15)),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    const Icon(Icons.calendar_today_outlined, color: _accentColor, size: 18),
-                    const SizedBox(width: 8),
-                    Text(formattedDate,
-                        style: const TextStyle(color: _textPrimary, fontSize: 15)),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    const Icon(Icons.history, color: _textSecondary, size: 16),
-                    const SizedBox(width: 8),
-                    Text('Creato il $formattedCreated',
-                        style: const TextStyle(color: _textSecondary, fontSize: 13)),
-                  ],
-                ),
-                if (description.isNotEmpty) ...[
-                  const SizedBox(height: 14),
+      body: SingleChildScrollView(
+        child: Column(
+          children: [
+            // --- HEADER INFO EVENTO ---
+            Container(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+              decoration: BoxDecoration(
+                color: _cardColor,
+                  borderRadius: BorderRadius.only(
+                    bottomLeft: Radius.circular(6),
+                    bottomRight: Radius.circular(6),
+                  )
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   const Divider(color: _dividerColor, height: 1),
-                  const SizedBox(height: 12),
-                  Text(
-                    description,
-                    style: const TextStyle(color: _textSecondary, fontSize: 14, height: 1.5),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.location_on_outlined,
+                        color: _accentColor,
+                        size: 18,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        location.isNotEmpty ? location : 'N/D',
+                        style: const TextStyle(
+                          color: _textPrimary,
+                          fontSize: 15,
+                        ),
+                      ),
+                    ],
                   ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.calendar_today_outlined,
+                        color: _accentColor,
+                        size: 18,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        formattedDate,
+                        style: const TextStyle(
+                          color: _textPrimary,
+                          fontSize: 15,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.history,
+                        color: _textSecondary,
+                        size: 16,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        'Creato il $formattedCreated',
+                        style: const TextStyle(
+                          color: _textSecondary,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (description.isNotEmpty) ...[
+                    const SizedBox(height: 14),
+                    const Divider(color: _dividerColor, height: 1),
+                    const SizedBox(height: 12),
+                    Text(
+                      description,
+                      style: const TextStyle(
+                        color: _textSecondary,
+                        fontSize: 14,
+                        height: 1.5,
+                      ),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
-          const SizedBox(height: 8),
-          // --- BODY SCROLLABILE ---
-          Expanded(
-            child: StreamBuilder<QuerySnapshot>(
+            const SizedBox(height: 8),
+            // --- BODY SCROLLABILE ---
+            StreamBuilder<QuerySnapshot>(
               stream: eventDoc.reference.collection('prenotazioni').snapshots(),
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator(color: _accentColor));
+                  return const Center(
+                    child: CircularProgressIndicator(color: _accentColor),
+                  );
                 }
                 if (snapshot.hasError) {
                   return Center(
-                      child: Text('Errore: ${snapshot.error}',
-                          style: const TextStyle(color: _textSecondary)));
+                    child: Text(
+                      'Errore: ${snapshot.error}',
+                      style: const TextStyle(color: _textSecondary),
+                    ),
+                  );
                 }
                 final docs = snapshot.data?.docs ?? [];
-                final attive = docs.where((d) => (d['archiviata'] != true)).toList();
-                final archiviate = docs.where((d) => (d['archiviata'] == true)).toList();
+                final attive = docs
+                    .where((d) => (d['archiviata'] != true))
+                    .toList();
+                final archiviate = docs
+                    .where((d) => (d['archiviata'] == true))
+                    .toList();
                 final tipi = ['Apericena', 'Cena', 'Dopocena', 'Altro'];
                 final Map<String, int> riepilogo = {for (var t in tipi) t: 0};
                 int totale = 0;
@@ -129,8 +177,8 @@ class EventDetailPage extends StatelessWidget {
                   totale += n;
                 }
 
-                return SingleChildScrollView(
-                  padding: const EdgeInsets.all(16),
+                return Container(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -147,69 +195,100 @@ class EventDetailPage extends StatelessWidget {
                           children: [
                             Row(
                               children: [
-                                const Icon(Icons.people_alt_outlined, color: _accentColor, size: 18),
+                                const Icon(
+                                  Icons.people_alt_outlined,
+                                  color: _accentColor,
+                                  size: 18,
+                                ),
                                 const SizedBox(width: 8),
-                                const Text('Riepilogo Partecipanti',
-                                    style: TextStyle(
-                                        color: _textPrimary,
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 15)),
+                                const Text(
+                                  'Riepilogo Partecipanti',
+                                  style: TextStyle(
+                                    color: _textPrimary,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 15,
+                                  ),
+                                ),
                               ],
                             ),
                             const SizedBox(height: 16),
-                            ...tipi.map((t) => Padding(
-                                  padding: const EdgeInsets.symmetric(vertical: 5),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Container(
-                                            width: 8,
-                                            height: 8,
-                                            decoration: BoxDecoration(
-                                              color: _tipoBadgeColor(t),
-                                              shape: BoxShape.circle,
-                                            ),
+                            ...tipi.map(
+                              (t) => Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 5,
+                                ),
+                                child: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Container(
+                                          width: 8,
+                                          height: 8,
+                                          decoration: BoxDecoration(
+                                            color: _tipoBadgeColor(t),
+                                            shape: BoxShape.circle,
                                           ),
-                                          const SizedBox(width: 10),
-                                          Text(t,
-                                              style: const TextStyle(
-                                                  color: _textSecondary, fontSize: 14)),
-                                        ],
-                                      ),
-                                      Text('${riepilogo[t]}',
+                                        ),
+                                        const SizedBox(width: 10),
+                                        Text(
+                                          t,
                                           style: const TextStyle(
-                                              color: _textPrimary,
-                                              fontWeight: FontWeight.bold,
-                                              fontSize: 15)),
-                                    ],
-                                  ),
-                                )),
+                                            color: _textSecondary,
+                                            fontSize: 14,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    Text(
+                                      '${riepilogo[t]}',
+                                      style: const TextStyle(
+                                        color: _textPrimary,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 15,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
                             const SizedBox(height: 8),
                             const Divider(color: _dividerColor),
                             const SizedBox(height: 4),
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                const Text('Totale Partecipanti',
-                                    style: TextStyle(
-                                        color: _textPrimary,
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 15)),
+                                const Text(
+                                  'Totale Partecipanti',
+                                  style: TextStyle(
+                                    color: _textPrimary,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 15,
+                                  ),
+                                ),
                                 Container(
                                   padding: const EdgeInsets.symmetric(
-                                      horizontal: 14, vertical: 4),
+                                    horizontal: 14,
+                                    vertical: 4,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: _accentColor.withValues(alpha: 0.15),
                                     borderRadius: BorderRadius.circular(20),
-                                    border: Border.all(color: _accentColor.withValues(alpha: 0.4)),
+                                    border: Border.all(
+                                      color: _accentColor.withValues(
+                                        alpha: 0.4,
+                                      ),
+                                    ),
                                   ),
-                                  child: Text('$totale',
-                                      style: const TextStyle(
-                                          color: _accentColor,
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 18)),
+                                  child: Text(
+                                    '$totale',
+                                    style: const TextStyle(
+                                      color: _accentColor,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 18,
+                                    ),
+                                  ),
                                 ),
                               ],
                             ),
@@ -220,32 +299,46 @@ class EventDetailPage extends StatelessWidget {
                       // --- LISTA ATTIVE ---
                       _sectionHeader('Prenotazioni Attive', attive.length),
                       const SizedBox(height: 12),
-                      _buildPrenotazioniCards(attive, context, action: (msg) {
-                        ScaffoldMessenger.of(context)
-                            .showSnackBar(SnackBar(content: Text(msg)));
-                      }),
+                      _buildPrenotazioniCards(
+                        attive,
+                        context,
+                        action: (msg) {
+                          ScaffoldMessenger.of(
+                            context,
+                          ).showSnackBar(SnackBar(content: Text(msg)));
+                        },
+                      ),
                       const SizedBox(height: 24),
                       // --- LISTA ARCHIVIATE ---
                       _sectionHeader('Archiviate', archiviate.length),
                       const SizedBox(height: 12),
-                      _buildPrenotazioniCards(archiviate, context, action: (msg) {
-                        ScaffoldMessenger.of(context)
-                            .showSnackBar(SnackBar(content: Text(msg)));
-                      }),
+                      _buildPrenotazioniCards(
+                        archiviate,
+                        context,
+                        action: (msg) {
+                          ScaffoldMessenger.of(
+                            context,
+                          ).showSnackBar(SnackBar(content: Text(msg)));
+                        },
+                      ),
                       const SizedBox(height: 100), // spazio per i bottoni fissi
                     ],
                   ),
                 );
               },
             ),
-          ),
-        ],
+          ],
+        ),
       ),
       // --- BOTTONI FISSI IN BASSO ---
       bottomNavigationBar: Container(
         color: _cardColor,
         padding: EdgeInsets.fromLTRB(
-            16, 12, 16, MediaQuery.of(context).padding.bottom + 12),
+          16,
+          12,
+          16,
+          MediaQuery.of(context).padding.bottom + 12,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -255,27 +348,33 @@ class EventDetailPage extends StatelessWidget {
               height: 50,
               child: ElevatedButton.icon(
                 icon: const Icon(Icons.add, color: Colors.black),
-                label: const Text('Aggiungi Prenotazione',
-                    style: TextStyle(
-                        color: Colors.black,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 15)),
+                label: const Text(
+                  'Aggiungi Prenotazione',
+                  style: TextStyle(
+                    color: Colors.black,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                  ),
+                ),
                 onPressed: () {
                   showModalBottomSheet(
                     context: context,
                     isScrollControlled: true,
                     backgroundColor: _cardColor,
                     shape: const RoundedRectangleBorder(
-                      borderRadius:
-                          BorderRadius.vertical(top: Radius.circular(20)),
+                      borderRadius: BorderRadius.vertical(
+                        top: Radius.circular(20),
+                      ),
                     ),
                     builder: (context) => PrenotazioneFormSheet(
                       onSubmit: (prenotazione) async {
-                        await eventDoc.reference.collection('prenotazioni').add({
-                          ...prenotazione,
-                          'archiviata': false,
-                          'createdAt': FieldValue.serverTimestamp(),
-                        });
+                        await eventDoc.reference
+                            .collection('prenotazioni')
+                            .add({
+                              ...prenotazione,
+                              'archiviata': false,
+                              'createdAt': FieldValue.serverTimestamp(),
+                            });
                       },
                     ),
                   );
@@ -283,7 +382,8 @@ class EventDetailPage extends StatelessWidget {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: _accentColor,
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12)),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                   elevation: 0,
                 ),
               ),
@@ -294,10 +394,15 @@ class EventDetailPage extends StatelessWidget {
               width: double.infinity,
               height: 46,
               child: OutlinedButton.icon(
-                icon: const Icon(Icons.picture_as_pdf_outlined,
-                    color: _textSecondary, size: 18),
-                label: const Text('Salva e Condividi PDF',
-                    style: TextStyle(color: _textSecondary, fontSize: 14)),
+                icon: const Icon(
+                  Icons.picture_as_pdf_outlined,
+                  color: _textSecondary,
+                  size: 18,
+                ),
+                label: const Text(
+                  'Salva e Condividi PDF',
+                  style: TextStyle(color: _textSecondary, fontSize: 14),
+                ),
                 onPressed: () async {
                   final data2 = eventDoc.data() as Map<String, dynamic>;
                   final title2 = data2['title'] ?? '';
@@ -305,13 +410,18 @@ class EventDetailPage extends StatelessWidget {
                   final location2 = data2['location'] ?? '';
                   final eventDate2 = data2['eventDate'] as Timestamp?;
                   final createdAt2 = data2['createdAt'] as Timestamp?;
-                  final snapshot =
-                      await eventDoc.reference.collection('prenotazioni').get();
+                  final snapshot = await eventDoc.reference
+                      .collection('prenotazioni')
+                      .get();
                   final docs2 = snapshot.docs;
                   final tipi2 = ['Apericena', 'Cena', 'Dopocena', 'Altro'];
-                  final Map<String, int> riepilogo2 = {for (var t in tipi2) t: 0};
+                  final Map<String, int> riepilogo2 = {
+                    for (var t in tipi2) t: 0,
+                  };
                   int totale2 = 0;
-                  for (final d in docs2.where((d) => (d['archiviata'] != true))) {
+                  for (final d in docs2.where(
+                    (d) => (d['archiviata'] != true),
+                  )) {
                     final tipo = d['tipo'] ?? 'Altro';
                     int n = d['partecipanti'] is int
                         ? d['partecipanti']
@@ -341,7 +451,8 @@ class EventDetailPage extends StatelessWidget {
                 style: OutlinedButton.styleFrom(
                   side: const BorderSide(color: _dividerColor),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12)),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
               ),
             ),
@@ -354,11 +465,14 @@ class EventDetailPage extends StatelessWidget {
   Widget _sectionHeader(String label, int count) {
     return Row(
       children: [
-        Text(label,
-            style: const TextStyle(
-                color: _textPrimary,
-                fontWeight: FontWeight.bold,
-                fontSize: 16)),
+        Text(
+          label,
+          style: const TextStyle(
+            color: _textPrimary,
+            fontWeight: FontWeight.bold,
+            fontSize: 16,
+          ),
+        ),
         const SizedBox(width: 8),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -366,8 +480,10 @@ class EventDetailPage extends StatelessWidget {
             color: _surfaceColor,
             borderRadius: BorderRadius.circular(20),
           ),
-          child: Text('$count',
-              style: const TextStyle(color: _textSecondary, fontSize: 12)),
+          child: Text(
+            '$count',
+            style: const TextStyle(color: _textSecondary, fontSize: 12),
+          ),
         ),
       ],
     );
@@ -375,20 +491,33 @@ class EventDetailPage extends StatelessWidget {
 
   Color _tipoBadgeColor(String tipo) {
     switch (tipo) {
-      case 'Apericena': return const Color(0xFF4FC3F7);
-      case 'Cena': return const Color(0xFFCE93D8);
-      case 'Dopocena': return const Color(0xFF80CBC4);
-      default: return const Color(0xFF9E9E9E);
+      case 'Apericena':
+        return const Color(0xFF4FC3F7);
+      case 'Cena':
+        return const Color(0xFFCE93D8);
+      case 'Dopocena':
+        return const Color(0xFF80CBC4);
+      default:
+        return const Color(0xFF9E9E9E);
     }
   }
 
-  Widget _buildPrenotazioniCards(List<QueryDocumentSnapshot> docs, BuildContext context, {required Function(String) action}) {
+  Widget _buildPrenotazioniCards(
+    List<QueryDocumentSnapshot> docs,
+    BuildContext context, {
+    required Function(String) action,
+  }) {
     if (docs.isEmpty) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 12),
         child: Center(
-          child: Text('Nessuna prenotazione',
-              style: TextStyle(color: _textSecondary, fontStyle: FontStyle.italic)),
+          child: Text(
+            'Nessuna prenotazione',
+            style: TextStyle(
+              color: _textSecondary,
+              fontStyle: FontStyle.italic,
+            ),
+          ),
         ),
       );
     }
@@ -399,7 +528,10 @@ class EventDetailPage extends StatelessWidget {
         final tipo = data['tipo'] ?? '';
         final badgeColor = _tipoBadgeColor(tipo);
         final avatarLetter = (data['nominativo'] ?? '?').toString().isNotEmpty
-            ? (data['nominativo'] ?? '?').toString().substring(0, 1).toUpperCase()
+            ? (data['nominativo'] ?? '?')
+                  .toString()
+                  .substring(0, 1)
+                  .toUpperCase()
             : '?';
 
         return Container(
@@ -419,30 +551,42 @@ class EventDetailPage extends StatelessWidget {
                     CircleAvatar(
                       radius: 18,
                       backgroundColor: badgeColor.withValues(alpha: 0.2),
-                      child: Text(avatarLetter,
-                          style: TextStyle(color: badgeColor, fontWeight: FontWeight.bold)),
+                      child: Text(
+                        avatarLetter,
+                        style: TextStyle(
+                          color: badgeColor,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         data['nominativo'] ?? '',
                         style: const TextStyle(
-                            color: _textPrimary,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16),
+                          color: _textPrimary,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     IconButton(
                       icon: Icon(
-                        isArchived ? Icons.unarchive_outlined : Icons.archive_outlined,
+                        isArchived
+                            ? Icons.unarchive_outlined
+                            : Icons.archive_outlined,
                         color: _textSecondary,
                         size: 20,
                       ),
                       tooltip: isArchived ? 'Ripristina' : 'Archivia',
                       onPressed: () async {
                         await d.reference.update({'archiviata': !isArchived});
-                        action(isArchived ? 'Prenotazione ripristinata' : 'Prenotazione archiviata');
+                        action(
+                          isArchived
+                              ? 'Prenotazione ripristinata'
+                              : 'Prenotazione archiviata',
+                        );
                       },
                     ),
                     IconButton(
@@ -460,20 +604,33 @@ class EventDetailPage extends StatelessWidget {
                                 context: context,
                                 builder: (ctx) => AlertDialog(
                                   backgroundColor: _cardColor,
-                                  title: const Text('Conferma eliminazione',
-                                      style: TextStyle(color: _textPrimary)),
+                                  title: const Text(
+                                    'Conferma eliminazione',
+                                    style: TextStyle(color: _textPrimary),
+                                  ),
                                   content: const Text(
-                                      'Vuoi davvero eliminare questa prenotazione?',
-                                      style: TextStyle(color: _textSecondary)),
+                                    'Vuoi davvero eliminare questa prenotazione?',
+                                    style: TextStyle(color: _textSecondary),
+                                  ),
                                   actions: [
                                     TextButton(
-                                        onPressed: () => Navigator.of(ctx).pop(false),
-                                        child: const Text('Annulla',
-                                            style: TextStyle(color: _textSecondary))),
+                                      onPressed: () =>
+                                          Navigator.of(ctx).pop(false),
+                                      child: const Text(
+                                        'Annulla',
+                                        style: TextStyle(color: _textSecondary),
+                                      ),
+                                    ),
                                     TextButton(
-                                        onPressed: () => Navigator.of(ctx).pop(true),
-                                        child: Text('Elimina',
-                                            style: TextStyle(color: Colors.red.shade300))),
+                                      onPressed: () =>
+                                          Navigator.of(ctx).pop(true),
+                                      child: Text(
+                                        'Elimina',
+                                        style: TextStyle(
+                                          color: Colors.red.shade300,
+                                        ),
+                                      ),
+                                    ),
                                   ],
                                 ),
                               );
@@ -482,13 +639,16 @@ class EventDetailPage extends StatelessWidget {
                                   await d.reference.delete();
                                   if (context.mounted) {
                                     ScaffoldMessenger.of(context).showSnackBar(
-                                        const SnackBar(
-                                            content: Text('Prenotazione eliminata')));
+                                      const SnackBar(
+                                        content: Text('Prenotazione eliminata'),
+                                      ),
+                                    );
                                   }
                                 } catch (e) {
                                   if (context.mounted) {
                                     ScaffoldMessenger.of(context).showSnackBar(
-                                        SnackBar(content: Text('Errore: $e')));
+                                      SnackBar(content: Text('Errore: $e')),
+                                    );
                                   }
                                 }
                               }
@@ -504,26 +664,43 @@ class EventDetailPage extends StatelessWidget {
                   children: [
                     // Badge tipo
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
                         color: badgeColor.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: badgeColor.withValues(alpha: 0.4)),
+                        border: Border.all(
+                          color: badgeColor.withValues(alpha: 0.4),
+                        ),
                       ),
-                      child: Text(tipo,
-                          style: TextStyle(
-                              color: badgeColor,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600)),
+                      child: Text(
+                        tipo,
+                        style: TextStyle(
+                          color: badgeColor,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
                     // Partecipanti
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.people_outline, size: 14, color: _textSecondary),
+                        const Icon(
+                          Icons.people_outline,
+                          size: 14,
+                          color: _textSecondary,
+                        ),
                         const SizedBox(width: 4),
-                        Text('${data['partecipanti'] ?? ''}',
-                            style: const TextStyle(color: _textSecondary, fontSize: 13)),
+                        Text(
+                          '${data['partecipanti'] ?? ''}',
+                          style: const TextStyle(
+                            color: _textSecondary,
+                            fontSize: 13,
+                          ),
+                        ),
                       ],
                     ),
                     // Orario
@@ -531,10 +708,19 @@ class EventDetailPage extends StatelessWidget {
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.access_time, size: 14, color: _textSecondary),
+                          const Icon(
+                            Icons.access_time,
+                            size: 14,
+                            color: _textSecondary,
+                          ),
                           const SizedBox(width: 4),
-                          Text(data['orario'] ?? '',
-                              style: const TextStyle(color: _textSecondary, fontSize: 13)),
+                          Text(
+                            data['orario'] ?? '',
+                            style: const TextStyle(
+                              color: _textSecondary,
+                              fontSize: 13,
+                            ),
+                          ),
                         ],
                       ),
                   ],
@@ -543,10 +729,19 @@ class EventDetailPage extends StatelessWidget {
                   const SizedBox(height: 6),
                   Row(
                     children: [
-                      const Icon(Icons.contact_phone_outlined, size: 14, color: _textSecondary),
+                      const Icon(
+                        Icons.contact_phone_outlined,
+                        size: 14,
+                        color: _textSecondary,
+                      ),
                       const SizedBox(width: 6),
-                      Text(data['contatto'] ?? '',
-                          style: const TextStyle(color: _textSecondary, fontSize: 13)),
+                      Text(
+                        data['contatto'] ?? '',
+                        style: const TextStyle(
+                          color: _textSecondary,
+                          fontSize: 13,
+                        ),
+                      ),
                     ],
                   ),
                 ],
@@ -555,13 +750,22 @@ class EventDetailPage extends StatelessWidget {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(Icons.note_outlined, size: 14, color: _textSecondary),
+                      const Icon(
+                        Icons.note_outlined,
+                        size: 14,
+                        color: _textSecondary,
+                      ),
                       const SizedBox(width: 6),
                       Flexible(
-                        child: Text(data['note'] ?? '',
-                            maxLines: 3,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: _textSecondary, fontSize: 13)),
+                        child: Text(
+                          data['note'] ?? '',
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: _textSecondary,
+                            fontSize: 13,
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -574,4 +778,3 @@ class EventDetailPage extends StatelessWidget {
     );
   }
 }
-
