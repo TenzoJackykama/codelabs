@@ -59,7 +59,7 @@ class AdminUsersListPage extends StatelessWidget {
                   itemBuilder: (context, i) {
                     final user = docs[i].data();
                     final userId = docs[i].id;
-                    final name = (user['name'] ?? '—').toString();
+                    final name = (user['displayName'] ?? user['name'] ?? '—').toString();
                     final email = (user['email'] ?? '').toString();
                     final initial = name.isNotEmpty ? name[0].toUpperCase() : '?';
 
