@@ -358,16 +358,18 @@ class EventDetailPage extends StatelessWidget {
                   ),
                 ),
                 onPressed: () {
+                  final theme = Theme.of(context);
                   showModalBottomSheet(
                     context: context,
                     isScrollControlled: true,
-                    backgroundColor: _cardColor,
+                    showDragHandle: true,
+                    backgroundColor: _surfaceColor,
                     shape: const RoundedRectangleBorder(
                       borderRadius: BorderRadius.vertical(
                         top: Radius.circular(20),
                       ),
                     ),
-                    builder: (context) => PrenotazioneFormSheet(
+                    builder: (context) => ReservationFormSheet(
                       onSubmit: (prenotazione) async {
                         await eventDoc.reference
                             .collection('prenotazioni')

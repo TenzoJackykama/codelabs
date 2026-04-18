@@ -2,6 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
@@ -38,8 +39,65 @@ class _HomePageState extends State<HomePage> {
 
   Future<void> _syncCounts() async {
     setState(() => _syncing = true);
-    await _loadCounts();
-    setState(() => _syncing = false);
+    try {
+      final now = DateTime.now();
+      final firestore = FirebaseFirestore.instance;
+
+      final eventsSnap = await firestore.collection('events').get();
+
+      final futureEventDocs = eventsSnap.docs.where((doc) {
+        final data = doc.data();
+        final dateStr = data['date'] as String?;
+        if (dateStr == null) return false;
+        final date = DateTime.tryParse(dateStr);
+        return date != null && date.isAfter(now);
+      }).toList();
+
+      int totalPeople = 0;
+      for (final eventDoc in futureEventDocs) {
+        final reservations = await firestore
+            .collection('events')
+            .doc(eventDoc.id)
+            .collection('prenotazioni')
+            .get();
+        for (final res in reservations.docs) {
+          final data = res.data();
+          totalPeople += 1;
+          totalPeople += (data['ospiti'] as int? ?? 0);
+        }
+      }
+
+      await LocalCounts.setFutureEventsCount(futureEventDocs.length);
+      await LocalCounts.setFuturePeopleCount(totalPeople);
+
+      setState(() {
+        _futureEvents = futureEventDocs.length;
+        _futurePeople = totalPeople;
+        _syncing = false;
+      });
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Dati aggiornati'),
+            backgroundColor: Color(0xFFE57C1E),
+            behavior: SnackBarBehavior.floating,
+            duration: Duration(seconds: 2),
+          ),
+        );
+      }
+    } catch (e) {
+      setState(() => _syncing = false);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Errore: $e'),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    }
   }
 
   @override

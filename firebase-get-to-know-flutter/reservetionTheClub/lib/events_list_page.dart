@@ -39,7 +39,7 @@ class _EventsListPageState extends State<EventsListPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _bg,
-      appBar: const UserAppBar(title: 'Lista Eventi'),
+      appBar: const QueenMotoClubAppBar(title: 'Lista Eventi'),
       body: _buildBody(context),
     );
   }
