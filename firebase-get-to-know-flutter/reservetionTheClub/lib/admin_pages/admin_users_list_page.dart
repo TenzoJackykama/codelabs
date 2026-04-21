@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../common/scrolling_app_bar.dart';
 
 class AdminUsersListPage extends StatelessWidget {
   final VoidCallback? onClose;
@@ -17,20 +18,22 @@ class AdminUsersListPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final TextEditingController _appBarTitleController = TextEditingController(text: 'UTENTI');
+    bool _isEditingTitle = false;
     return Scaffold(
       backgroundColor: _bg,
-      appBar: AppBar(
+      appBar: ScrollingAppBar(
+        isEditing: _isEditingTitle,
+        titleController: _appBarTitleController,
+        onEdit: () {},
+        onSave: () {},
         backgroundColor: _bg,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.close, color: Colors.white70),
-          onPressed: onClose ?? () => Navigator.of(context).pop(),
-        ),
-        title: const Text(
-          'UTENTI',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 17, letterSpacing: 1.2),
-        ),
-        centerTitle: true,
+        textColor: Colors.white,
+        accentColor: _orange,
+        hintColor: Colors.white54,
+        hintText: 'UTENTI',
+        onBack: onClose ?? () => Navigator.of(context).pop(),
+        actions: [],
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

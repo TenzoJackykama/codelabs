@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import '../common/scrolling_app_bar.dart';
 
 class AdminUserActivityPage extends StatefulWidget {
   final String userName;
@@ -54,17 +55,22 @@ class _AdminUserActivityPageState extends State<AdminUserActivityPage> {
 
   @override
   Widget build(BuildContext context) {
+    final TextEditingController _appBarTitleController = TextEditingController(text: 'ATTIVITÀ');
+    bool _isEditingTitle = false;
     return Scaffold(
       backgroundColor: _bg,
-      appBar: AppBar(
+      appBar: ScrollingAppBar(
+        isEditing: _isEditingTitle,
+        titleController: _appBarTitleController,
+        onEdit: () {},
+        onSave: () {},
         backgroundColor: _bg,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.close, color: Colors.white70),
-          onPressed: widget.onClose ?? () => Navigator.of(context).pop(),
-        ),
-        title: const Text('ATTIVITÀ', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 17, letterSpacing: 1.2)),
-        centerTitle: true,
+        textColor: Colors.white,
+        accentColor: _orange,
+        hintColor: Colors.white54,
+        hintText: 'ATTIVITÀ',
+        onBack: widget.onClose ?? () => Navigator.of(context).pop(),
+        actions: [],
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -106,7 +112,7 @@ class _AdminUserActivityPageState extends State<AdminUserActivityPage> {
                         decoration: BoxDecoration(
                           color: _cardColor,
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: _orange.withOpacity(0.4)),
+                          border: Border.all(color: Color.fromRGBO(_orange.red, _orange.green, _orange.blue, (0.4 * 255))),
                         ),
                         child: const Text('Carica altri', style: TextStyle(color: _orange, fontWeight: FontWeight.w600)),
                       ),
@@ -140,7 +146,7 @@ class _AdminUserActivityPageState extends State<AdminUserActivityPage> {
                 Container(
                   width: 40, height: 40,
                   decoration: BoxDecoration(
-                    color: iconColor.withOpacity(0.12),
+                    color: Color.fromRGBO(iconColor.red, iconColor.green, iconColor.blue, (0.12 * 255)),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(icon, color: iconColor, size: 20),
@@ -155,7 +161,7 @@ class _AdminUserActivityPageState extends State<AdminUserActivityPage> {
                       Text(userDisplay, style: const TextStyle(color: Colors.white54, fontSize: 12), maxLines: 1, overflow: TextOverflow.ellipsis),
                       if (date != null) ...[
                         const SizedBox(height: 2),
-                        Text(_formatDate(date), style: TextStyle(color: _orange.withOpacity(0.7), fontSize: 11)),
+                        Text(_formatDate(date), style: TextStyle(color: Color.fromRGBO(_orange.red, _orange.green, _orange.blue, (0.7 * 255)), fontSize: 11)),
                       ],
                     ],
                   ),

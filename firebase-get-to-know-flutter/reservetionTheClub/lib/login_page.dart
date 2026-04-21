@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'common/scrolling_app_bar.dart';
 
 class LoginPage extends StatefulWidget {
   final VoidCallback onSignedIn;
@@ -15,8 +16,10 @@ class _LoginPageState extends State<LoginPage> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _nameController = TextEditingController();
+  final TextEditingController _appBarTitleController = TextEditingController();
   bool _isLogin = true;
   bool _isLoading = false;
+  bool _isEditingTitle = false;
   String? _error;
 
   @override
@@ -24,6 +27,7 @@ class _LoginPageState extends State<LoginPage> {
     _emailController.dispose();
     _passwordController.dispose();
     _nameController.dispose();
+    _appBarTitleController.dispose();
     super.dispose();
   }
 
@@ -76,27 +80,21 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
+    _appBarTitleController.text = _isLogin ? 'MEMBER LOGIN' : 'MEMBER REGISTRATION';
     return Scaffold(
       backgroundColor: const Color(0xFF181818),
-      appBar: AppBar(
+      appBar: ScrollingAppBar(
+        isEditing: _isEditingTitle,
+        titleController: _appBarTitleController,
+        onEdit: () => setState(() => _isEditingTitle = true),
+        onSave: () => setState(() => _isEditingTitle = false),
         backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: _isLogin
-            ? null
-            : IconButton(
-                icon: const Icon(Icons.arrow_back, color: Colors.white54),
-                onPressed: () => setState(() => _isLogin = true),
-              ),
-        title: Text(
-          _isLogin ? 'MEMBER LOGIN' : 'MEMBER REGISTRATION',
-          style: const TextStyle(
-            color: Colors.white54,
-            fontWeight: FontWeight.w700,
-            fontSize: 14,
-            letterSpacing: 2,
-          ),
-        ),
-        centerTitle: true,
+        textColor: Colors.white54,
+        accentColor: Colors.white54,
+        hintColor: Colors.white38,
+        hintText: 'MEMBER LOGIN',
+        onBack: _isLogin ? null : () => setState(() => _isLogin = true),
+        actions: [],
       ),
       body: Center(
         child: SingleChildScrollView(

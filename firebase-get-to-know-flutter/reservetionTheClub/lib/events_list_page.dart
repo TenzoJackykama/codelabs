@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'admin_pages/admin_state.dart';
 import 'event_detail_page.dart';
-import 'user_app_bar.dart';
+import 'common/scrolling_app_bar.dart';
 
 class EventsListPage extends StatefulWidget {
   const EventsListPage({super.key});
@@ -21,6 +21,10 @@ class _EventsListPageState extends State<EventsListPage> {
   static const Color _cardBg = Color(0xFF232323); // Dark card
   static const Color _orange = Color(0xFFE87722);
 
+  final TextEditingController _appBarTitleController =
+      TextEditingController(text: 'Lista Eventi');
+  bool _isEditingTitle = false;
+
   @override
   void initState() {
     super.initState();
@@ -30,6 +34,7 @@ class _EventsListPageState extends State<EventsListPage> {
   @override
   void dispose() {
     adminState.removeListener(_onAdminChanged);
+    _appBarTitleController.dispose();
     super.dispose();
   }
 
@@ -39,7 +44,19 @@ class _EventsListPageState extends State<EventsListPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _bg,
-      appBar: const QueenMotoClubAppBar(title: 'Lista Eventi'),
+      appBar: ScrollingAppBar(
+        isEditing: _isEditingTitle,
+        titleController: _appBarTitleController,
+        onEdit: () => setState(() => _isEditingTitle = true),
+        onSave: () => setState(() => _isEditingTitle = false),
+        backgroundColor: _bg,
+        textColor: Colors.white,
+        accentColor: _orange,
+        hintColor: Colors.white54,
+        hintText: 'Lista Eventi',
+        onBack: () => Navigator.of(context).pop(),
+        actions: [],
+      ),
       body: _buildBody(context),
     );
   }
@@ -112,7 +129,6 @@ class _EventsListPageState extends State<EventsListPage> {
     final data = doc.data() as Map<String, dynamic>;
     final title = (data['title'] ?? 'Senza titolo') as String;
     final description = (data['description'] ?? '') as String;
-    final location = (data['location'] ?? '') as String;
     final eventDate = data['eventDate'] as Timestamp?;
     final formattedDate = eventDate != null
         ? DateFormat('dd/MM/yyyy HH:mm').format(eventDate.toDate())
@@ -192,20 +208,6 @@ class _EventsListPageState extends State<EventsListPage> {
                           ),
                         ],
                         const SizedBox(height: 8),
-                        Row(
-                          children: [
-                            Icon(Icons.location_on, size: 14, color: Colors.grey[700]),
-                            const SizedBox(width: 3),
-                            Expanded(
-                              child: Text(
-                                location.isEmpty ? '-' : location,
-                                style: TextStyle(color: Colors.grey[500], fontSize: 12),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 2),
                         Row(
                           children: [
                             Icon(Icons.access_time, size: 13, color: Colors.grey[700]),

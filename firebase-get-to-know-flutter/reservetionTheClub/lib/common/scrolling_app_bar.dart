@@ -37,9 +37,24 @@ class ScrollingAppBar extends StatelessWidget implements PreferredSizeWidget {
     return AppBar(
       backgroundColor: backgroundColor,
       elevation: 0,
-      leading: IconButton(
-        icon: Icon(Icons.arrow_back_ios_new, color: textColor),
-        onPressed: onBack ?? () => Navigator.of(context).pop(),
+      leading: Padding(
+        padding: const EdgeInsets.only(left: 8.0),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: onBack ?? () => Navigator.of(context).pop(),
+          child: Container(
+            decoration: BoxDecoration(
+              color: backgroundColor.withValues(alpha: 0.7),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            padding: const EdgeInsets.all(6),
+            child: Icon(
+              Icons.arrow_back_rounded,
+              color: accentColor,
+              size: 28,
+            ),
+          ),
+        ),
       ),
       title: isEditing
           ? TextField(

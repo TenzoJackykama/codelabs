@@ -100,6 +100,18 @@ class _EventDetailPageState extends State<EventDetailPage> {
         accentColor: _accentColor,
         hintColor: _textSecondary,
         hintText: 'Nome evento',
+        actions: [
+          IconButton(
+            icon: Icon(
+              _isEditing ? Icons.check : Icons.edit,
+              color: _accentColor,
+            ),
+            tooltip: _isEditing ? 'Salva' : 'Modifica',
+            onPressed: _isEditing
+                ? () async => await _saveEdits()
+                : () => setState(() => _isEditing = true),
+          ),
+        ],
       ),
       body: SingleChildScrollView(
         child: Column(
@@ -118,24 +130,6 @@ class _EventDetailPageState extends State<EventDetailPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Divider(color: _dividerColor, height: 1),
-                  const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.location_on_outlined,
-                        color: _accentColor,
-                        size: 18,
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        location.isNotEmpty ? location : 'N/D',
-                        style: const TextStyle(
-                          color: _textPrimary,
-                          fontSize: 15,
-                        ),
-                      ),
-                    ],
-                  ),
                   const SizedBox(height: 10),
                   Row(
                     children: [

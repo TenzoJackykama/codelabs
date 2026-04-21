@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:gtk_flutter/utils/InputTextUtils.dart';
 import 'FirebaseTracking/firebase_event_tracker.dart';
 import 'local_counts.dart';
+import 'common/scrolling_app_bar.dart';
 
 class CreateEventPage extends StatefulWidget {
   const CreateEventPage({super.key});
@@ -22,9 +23,11 @@ class _CreateEventPageState extends State<CreateEventPage> {
 
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
+  final TextEditingController _appBarTitleController = TextEditingController(text: 'Crea Evento');
 
   DateTime? _selectedDate;
   bool _isSaving = false;
+  bool _isEditingTitle = false;
 
   final tracker = FirebaseEventTracker();
 
@@ -32,6 +35,7 @@ class _CreateEventPageState extends State<CreateEventPage> {
   void dispose() {
     _titleController.dispose();
     _descriptionController.dispose();
+    _appBarTitleController.dispose();
     super.dispose();
   }
 
@@ -113,23 +117,18 @@ class _CreateEventPageState extends State<CreateEventPage> {
     return Scaffold(
       resizeToAvoidBottomInset: true,
       backgroundColor: const Color(0xFF181818),
-      appBar: AppBar(
+      appBar: ScrollingAppBar(
+        isEditing: _isEditingTitle,
+        titleController: _appBarTitleController,
+        onEdit: () => setState(() => _isEditingTitle = true),
+        onSave: () => setState(() => _isEditingTitle = false),
         backgroundColor: const Color(0xFF181818),
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white, size: 28),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: const Text(
-          'Crea Evento',
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-            fontSize: 26,
-            letterSpacing: 1.2,
-          ),
-        ),
-        centerTitle: false,
+        textColor: Colors.white,
+        accentColor: Colors.white,
+        hintColor: Colors.white54,
+        hintText: 'Crea Evento',
+        onBack: () => Navigator.of(context).pop(),
+        actions: [],
       ),
       body: SafeArea(
         child: SingleChildScrollView(
