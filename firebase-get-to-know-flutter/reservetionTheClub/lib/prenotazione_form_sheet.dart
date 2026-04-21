@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gtk_flutter/utils/InputTextUtils.dart';
 
 class ReservationFormSheet extends StatefulWidget {
   final void Function(Map<String, dynamic>) onSubmit;
@@ -117,6 +118,7 @@ class _ReservationFormSheetState extends State<ReservationFormSheet> {
                       const Text('NOMINATIVO', style: _labelStyle),
                       const SizedBox(height: 6),
                       TextFormField(
+                        inputFormatters: [UpperCaseTextFormatter()],
                         controller: _nominativoController,
                         style: _inputStyle,
                         decoration: _dec(hint: 'Inserisci nome e cognome', icon: Icons.person_outline),
@@ -212,6 +214,8 @@ class _ReservationFormSheetState extends State<ReservationFormSheet> {
                         minLines: 3,
                         maxLines: 5,
                         decoration: _dec(hint: 'Allergie, preferenza tavolo...', icon: Icons.notes),
+                        textInputAction: TextInputAction.done,
+                        onFieldSubmitted: (_) => _submit(),
                       ),
                       const SizedBox(height: 24),
                       SizedBox(

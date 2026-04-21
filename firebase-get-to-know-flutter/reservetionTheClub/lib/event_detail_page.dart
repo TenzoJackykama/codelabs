@@ -2,9 +2,11 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+
 import 'admin_pages/event_pdf_generator.dart';
 import 'local_counts.dart';
 import 'prenotazione_form_sheet.dart';
+import 'common/scrolling_app_bar.dart';
 
 // Design colors
 const _bgColor = Color(0xFF121212);
@@ -15,44 +17,89 @@ const _textPrimary = Colors.white;
 const _textSecondary = Color(0xFF9E9E9E);
 const _dividerColor = Color(0xFF2C2C2C);
 
-class EventDetailPage extends StatelessWidget {
+class EventDetailPage extends StatefulWidget {
   final DocumentSnapshot eventDoc;
 
   const EventDetailPage({super.key, required this.eventDoc});
 
   @override
+  State<EventDetailPage> createState() => _EventDetailPageState();
+}
+
+class _EventDetailPageState extends State<EventDetailPage> {
+  bool _isEditing = false;
+  late TextEditingController _nameController;
+  late TextEditingController _descriptionController;
+  late DateTime? _eventDate;
+
+  @override
+  void initState() {
+    super.initState();
+    final data = widget.eventDoc.data() as Map<String, dynamic>;
+    _nameController = TextEditingController(text: data['title'] ?? '');
+    _descriptionController = TextEditingController(text: data['description'] ?? '');
+    final ts = data['eventDate'] as Timestamp?;
+    _eventDate = ts?.toDate();
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _descriptionController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _eventDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (picked != null) {
+      setState(() {
+        _eventDate = picked;
+      });
+    }
+  }
+
+  Future<void> _saveEdits() async {
+    final docRef = widget.eventDoc.reference;
+    await docRef.update({
+      'title': _nameController.text.trim(),
+      'description': _descriptionController.text.trim(),
+      'eventDate': _eventDate != null ? Timestamp.fromDate(_eventDate!) : null,
+    });
+    setState(() {
+      _isEditing = false;
+    });
+    // Optionally show a snackbar or feedback
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final data = eventDoc.data() as Map<String, dynamic>;
-    final title = data['title'] ?? '';
-    final description = data['description'] ?? '';
+    final data = widget.eventDoc.data() as Map<String, dynamic>;
     final location = data['location'] ?? '';
-    final eventDate = data['eventDate'] as Timestamp?;
-    final formattedDate = eventDate != null
-        ? DateFormat('dd/MM/yyyy HH:mm').format(eventDate.toDate())
-        : 'Data non disponibile';
     final createdAt = data['createdAt'] as Timestamp?;
     final formattedCreated = createdAt != null
         ? DateFormat('dd/MM/yyyy').format(createdAt.toDate())
         : '-';
+    final formattedDate = _eventDate != null
+        ? DateFormat('dd/MM/yyyy HH:mm').format(_eventDate!)
+        : 'Data non disponibile';
 
     return Scaffold(
       backgroundColor: _bgColor,
-      appBar: AppBar(
+      appBar: ScrollingAppBar(
+        isEditing: _isEditing,
+        titleController: _nameController,
+        onEdit: () => setState(() => _isEditing = true),
+        onSave: () async => await _saveEdits(),
         backgroundColor: _cardColor,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: _textPrimary),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: Text(
-          title,
-          style: const TextStyle(
-            color: _textPrimary,
-            fontWeight: FontWeight.bold,
-            fontSize: 20,
-          ),
-        ),
-        centerTitle: false,
+        textColor: _textPrimary,
+        accentColor: _accentColor,
+        hintColor: _textSecondary,
+        hintText: 'Nome evento',
       ),
       body: SingleChildScrollView(
         child: Column(
@@ -92,19 +139,31 @@ class EventDetailPage extends StatelessWidget {
                   const SizedBox(height: 10),
                   Row(
                     children: [
-                      const Icon(
-                        Icons.calendar_today_outlined,
+                      Icon(
+                        !_isEditing ? Icons.calendar_today_outlined : Icons.edit_calendar,
                         color: _accentColor,
                         size: 18,
                       ),
                       const SizedBox(width: 8),
-                      Text(
-                        formattedDate,
-                        style: const TextStyle(
-                          color: _textPrimary,
-                          fontSize: 15,
-                        ),
-                      ),
+                      _isEditing
+                          ? InkWell(
+                              onTap: _pickDate,
+                              child: Text(
+                                    formattedDate,
+                                    style: const TextStyle(
+                                      color: _accentColor,
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                            )
+                          : Text(
+                              formattedDate,
+                              style: const TextStyle(
+                                color: _textPrimary,
+                                fontSize: 15,
+                              ),
+                            ),
                     ],
                   ),
                   const SizedBox(height: 10),
@@ -125,18 +184,33 @@ class EventDetailPage extends StatelessWidget {
                       ),
                     ],
                   ),
-                  if (description.isNotEmpty) ...[
+                  if (_isEditing || _descriptionController.text.isNotEmpty) ...[
                     const SizedBox(height: 14),
                     const Divider(color: _dividerColor, height: 1),
                     const SizedBox(height: 12),
-                    Text(
-                      description,
-                      style: const TextStyle(
-                        color: _textSecondary,
-                        fontSize: 14,
-                        height: 1.5,
-                      ),
-                    ),
+                    _isEditing
+                        ? TextField(
+                            controller: _descriptionController,
+                            maxLines: 4,
+                            style: const TextStyle(
+                              color: _textSecondary,
+                              fontSize: 14,
+                              height: 1.5,
+                            ),
+                            decoration: const InputDecoration(
+                              border: OutlineInputBorder(),
+                              hintText: 'Descrizione evento',
+                              hintStyle: TextStyle(color: _textSecondary),
+                            ),
+                          )
+                        : Text(
+                            _descriptionController.text,
+                            style: const TextStyle(
+                              color: _textSecondary,
+                              fontSize: 14,
+                              height: 1.5,
+                            ),
+                          ),
                   ],
                 ],
               ),
@@ -144,7 +218,7 @@ class EventDetailPage extends StatelessWidget {
             const SizedBox(height: 8),
             // --- BODY SCROLLABILE ---
             StreamBuilder<QuerySnapshot>(
-              stream: eventDoc.reference.collection('prenotazioni').snapshots(),
+              stream: widget.eventDoc.reference.collection('prenotazioni').snapshots(),
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return const Center(
@@ -358,7 +432,6 @@ class EventDetailPage extends StatelessWidget {
                   ),
                 ),
                 onPressed: () {
-                  final theme = Theme.of(context);
                   showModalBottomSheet(
                     context: context,
                     isScrollControlled: true,
@@ -371,7 +444,7 @@ class EventDetailPage extends StatelessWidget {
                     ),
                     builder: (context) => ReservationFormSheet(
                       onSubmit: (prenotazione) async {
-                        await eventDoc.reference
+                        await widget.eventDoc.reference
                             .collection('prenotazioni')
                             .add({
                               ...prenotazione,
@@ -413,13 +486,13 @@ class EventDetailPage extends StatelessWidget {
                   style: TextStyle(color: _textSecondary, fontSize: 14),
                 ),
                 onPressed: () async {
-                  final data2 = eventDoc.data() as Map<String, dynamic>;
+                  final data2 = widget.eventDoc.data() as Map<String, dynamic>;
                   final title2 = data2['title'] ?? '';
                   final description2 = data2['description'] ?? '';
                   final location2 = data2['location'] ?? '';
                   final eventDate2 = data2['eventDate'] as Timestamp?;
                   final createdAt2 = data2['createdAt'] as Timestamp?;
-                  final snapshot = await eventDoc.reference
+                  final snapshot = await widget.eventDoc.reference
                       .collection('prenotazioni')
                       .get();
                   final docs2 = snapshot.docs;

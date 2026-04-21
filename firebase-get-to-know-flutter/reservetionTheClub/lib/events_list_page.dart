@@ -84,7 +84,7 @@ class _EventsListPageState extends State<EventsListPage> {
             ...active.map((doc) => _buildCard(context, doc, archived: false)),
             const SizedBox(height: 6),
             _sectionHeader('Eventi Archiviati'),
-            ...archived.map((doc) => _buildCard(context, doc, archived: true)),
+            ...archived.reversed.map((doc) => _buildCard(context, doc, archived: true)),
             const SizedBox(height: 20),
           ],
         );

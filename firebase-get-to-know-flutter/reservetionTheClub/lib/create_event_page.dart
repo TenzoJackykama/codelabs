@@ -5,6 +5,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:gtk_flutter/utils/InputTextUtils.dart';
 import 'FirebaseTracking/firebase_event_tracker.dart';
 import 'local_counts.dart';
 
@@ -160,6 +162,7 @@ class _CreateEventPageState extends State<CreateEventPage> {
                       borderSide: const BorderSide(color: Color(0xFFEE8C2B), width: 1.5),
                     ),
                   ),
+                  inputFormatters: [UpperCaseTextFormatter()],
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
                       return 'Inserisci il titolo';
