@@ -1,0 +1,21 @@
+# share_plus 13.x API for sharing files:
+#
+# SharePlus.instance.share(
+#   files: [XFile(path)],
+#   text: 'PDF evento: $title',
+# )
+#
+# share_plus 12.x and below:
+# Share.shareXFiles([XFile(path)], text: ...)
+#
+# Your pubspec.yaml currently uses share_plus: ^12.0.2, but 13.0.0 is available.
+# To use the new API, update pubspec.yaml:
+#
+#   share_plus: ^13.0.0
+#
+# Then run:
+#   flutter pub get
+#
+# If you cannot upgrade, revert to the old API:
+#   Share.shareXFiles([XFile(path)], text: ...)
+
